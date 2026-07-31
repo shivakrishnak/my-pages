@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <title>DSA Mastery Protocol</title>
+    <meta
+      name="description"
+      content="A 30-day protocol to kill the freeze on medium/hard problems, build pattern recognition from first principles, and become a confident algorithmic thinker."
+    />
+    <meta name="page-icon" content="🧩" />
+    <meta name="page-category" content="Work" />
+    <meta name="page-order" content="3" />
+
+    <script src="../../core/init.js"></script>
+    <style>
+      /* Page-specific additions on top of shell.css.
+         Everything shared (nav, topbar, TOC, theme) is handled by the
+         shell — only the DSA-specific interactive pieces live here:
+         the pattern-lookup table styling hook, the 30-day tracker grid
+         legend, and the retrieval-card accordions. */
+
+      .day-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        margin: var(--space-3) 0 var(--space-4);
+        font-size: 12px;
+        color: var(--text-3);
+      }
+      .day-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .day-legend i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+        border: 1px solid var(--border-2);
+      }
+      .day-legend i.pending {
+        background: var(--bg-2);
+      }
+      .day-legend i.done {
+        background: var(--teal);
+        border-color: var(--teal);
+      }
+      .day-legend i.skip {
+        background: var(--coral-lt);
+        border-color: var(--coral);
+      }
+
+      .week-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+      }
+      .week-head .ms-badge {
+        flex-shrink: 0;
+      }
+
+      .tier-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-2);
+        margin-top: var(--space-3);
+      }
+      .tier-box {
+        background: var(--bg-2);
+        border-radius: var(--radius-sm);
+        padding: var(--space-3);
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--text-2);
+      }
+      .tier-box b {
+        display: block;
+        font-size: 10px;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--text-4);
+        margin-bottom: 4px;
+      }
+
+      .retrieval-list .ms-accordion {
+        margin-bottom: var(--space-2);
+      }
+      .retrieval-list summary {
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      #protocol-fill-wrap {
+        margin: var(--space-3) 0 var(--space-5);
+      }
+
+      @media (max-width: 640px) {
+        .tier-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body
+    data-layout="full"
+    data-title="DSA Mastery Protocol"
+    data-brand="Interview Prep"
+    data-badge="DSA"
+    data-badge-color="teal"
+    data-toc="true"
+  >
+    <div id="page-content">
+      <div class="ms-hero" style="padding-top: 1rem">
+        <div class="ms-hero-eyebrow">
+          <span class="ms-badge teal">DSA</span>
+          <span class="ms-hero-eyebrow-dot"></span>
+          <span>~20 min read · 30-day tracker · interactive protocol</span>
+        </div>
+        <h1>DSA Mastery Protocol — Zero to Confident in 30 Days</h1>
+        <p class="ms-hero-lead">
+          Not "solve any problem in 30 days." That framing is the same
+          maximalism this whole hub exists to counter. What 30 days
+          <em>actually</em> delivers: the freeze on medium/hard problems
+          eliminated, fluent recognition of the patterns that cover most
+          interview problems, and a retrieval system that keeps compounding
+          after day 30. This page is the protocol, the pattern map, the one
+          resource, and the day-by-day tracker.
+        </p>
+      </div>
+
+      <div class="ms-section" id="s0">
+        <h2><span class="ms-section-num">§0</span>The Honest Scope</h2>
+        <p>
+          "Zero to hero, master DSA, solve any problem" in 30 days is not a
+          knowledge problem to solve — it is the exact shape of the maximalism
+          this hub is built to counteract: high volume, high ambition,
+          compressed timeline. Real DSA mastery (critique and teach a novel hard
+          problem, no notes) takes 3–6 months of daily deliberate practice for
+          someone who currently freezes on medium problems. That is not a
+          smaller goal than "master everything" — it is the actual leverage
+          point, because pattern fluency is what makes hard problems tractable
+          later. Hard problems are almost always 2–3 known patterns composed,
+          not a new unknown pattern.
+        </p>
+        <div class="ms-grid-3">
+          <div class="ms-stat-card">
+            <div class="ms-stat-num teal">30</div>
+            <div class="ms-stat-label">days to kill the freeze response</div>
+          </div>
+          <div class="ms-stat-card">
+            <div class="ms-stat-num indigo">~15</div>
+            <div class="ms-stat-label">
+              core patterns, ~80% of interview problems
+            </div>
+          </div>
+          <div class="ms-stat-card">
+            <div class="ms-stat-num amber">3–6mo</div>
+            <div class="ms-stat-label">
+              realistic timeline to true hard-problem mastery
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms-section" id="s1">
+        <h2>
+          <span class="ms-section-num">§1</span>Why You Freeze — the Real
+          Mechanism
+        </h2>
+        <p>
+          The freeze on medium/hard problems is not a knowledge gap. It is the
+          same failure mode as thought crowding in a verbal interview answer:
+          several candidate ideas arrive at once (brute force, "maybe DP?",
+          "maybe two pointers?") with no fixed order to evaluate them in. That
+          simultaneity is the sweat. The fix is architecturally identical to a
+          spoken-answer framework — a fixed pre-code checklist that forces
+          parallel thinking into a serial procedure, every time, regardless of
+          difficulty.
+        </p>
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label">Core insight</span>
+          Difficulty does not cause the freeze. The absence of a forced, serial
+          decision procedure does. Medium and hard problems just expose the gap
+          faster than easy ones do.
+        </div>
+      </div>
+
+      <div class="ms-section" id="s2">
+        <h2><span class="ms-section-num">§2</span>The Anti-Freeze Protocol</h2>
+        <p>
+          Run this in this exact order, every problem, for all 30 days,
+          regardless of how confident you feel. Speed of running the checklist
+          matters more than problem count in week one — the goal is to make it
+          unconscious before difficulty ramps up.
+        </p>
+
+        <div id="protocol-fill-wrap">
+          <div class="prog-wrap">
+            <div class="prog-bar">
+              <div class="prog-fill" id="protocol-fill"></div>
+            </div>
+            <div class="prog-label" id="protocol-label">0 / 7 internalized</div>
+          </div>
+        </div>
+
+        <div id="protocol-checklist">
+          <div
+            class="check-row"
+            data-id="p1"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">1 · Restate constraints out loud</div>
+              <div class="chk-sub">
+                n size, value ranges, sorted?, duplicates?, mutability — this
+                alone eliminates most wrong patterns
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p2"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">
+                2 · State the brute force + its complexity
+              </div>
+              <div class="chk-sub">
+                Never skip this. It is your anchor — you always have a working
+                idea before hunting for a better one
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p3"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">3 · Name the bottleneck</div>
+              <div class="chk-sub">
+                What specifically makes brute force slow — repeated work,
+                repeated subproblems, or search space too big?
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p4"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">4 · Match bottleneck → pattern family</div>
+              <div class="chk-sub">
+                A lookup, not a search — see the table in §3. This step is what
+                replaces panic with recall
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p5"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">5 · Identify the invariant</div>
+              <div class="chk-sub">
+                What must the optimized structure always maintain? e.g. "window
+                has at most k distinct," "heap top is the k-th largest"
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p6"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">
+                6 · Code the skeleton, not the full solution
+              </div>
+              <div class="chk-sub">
+                Signature, loop shape, data structure init — commit to structure
+                before filling detail
+              </div>
+            </div>
+          </div>
+          <div
+            class="check-row"
+            data-id="p7"
+            tabindex="0"
+            role="checkbox"
+            aria-checked="false"
+          >
+            <div class="chk"><span class="chk-icon">✓</span></div>
+            <div>
+              <div class="chk-label">7 · Trace one small example by hand</div>
+              <div class="chk-sub">
+                Before trusting it. This is where most silent bugs get caught
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms-section" id="s3">
+        <h2>
+          <span class="ms-section-num">§3</span>Constraint → Pattern Lookup
+        </h2>
+        <p>
+          This table is step 4 of the protocol, made concrete. It also doubles
+          as the retrieval-card seed set in §6 — the goal is that this mapping
+          becomes instant recall, not a lookup you consciously perform
+          mid-interview.
+        </p>
+        <div class="ms-table-wrap">
+          <table class="ms-table">
+            <thead>
+              <tr>
+                <th>Signal in the problem</th>
+                <th>Bottleneck</th>
+                <th>Pattern</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Contiguous subarray/substring, "max/min window"</td>
+                <td>Recomputing overlapping ranges</td>
+                <td><strong>Sliding window</strong></td>
+              </tr>
+              <tr>
+                <td>Sorted array, pair/triplet sum</td>
+                <td>Nested search</td>
+                <td><strong>Two pointers</strong></td>
+              </tr>
+              <tr>
+                <td>"k-th largest/smallest", streaming data</td>
+                <td>Repeated full sort</td>
+                <td><strong>Heap</strong></td>
+              </tr>
+              <tr>
+                <td>Tree/graph, "shortest path, unweighted"</td>
+                <td>Redundant DFS depth</td>
+                <td><strong>BFS</strong></td>
+              </tr>
+              <tr>
+                <td>Tree/graph, "all paths / does a path exist"</td>
+                <td>—</td>
+                <td><strong>DFS / backtracking</strong></td>
+              </tr>
+              <tr>
+                <td>
+                  Overlapping subproblems, "count ways / min cost / max value"
+                </td>
+                <td>Exponential recomputation</td>
+                <td><strong>Dynamic programming</strong></td>
+              </tr>
+              <tr>
+                <td>"Next greater/smaller element"</td>
+                <td>Nested O(n²) scan</td>
+                <td><strong>Monotonic stack</strong></td>
+              </tr>
+              <tr>
+                <td>Range sum queries, repeated</td>
+                <td>Recomputation per query</td>
+                <td><strong>Prefix sum</strong></td>
+              </tr>
+              <tr>
+                <td>Intervals, "merge / overlap / schedule"</td>
+                <td>Sorting-dependent</td>
+                <td><strong>Sort + sweep</strong></td>
+              </tr>
+              <tr>
+                <td>"All subsets/permutations/combinations", n ≤ ~20</td>
+                <td>Exponential search space, unavoidable</td>
+                <td><strong>Backtracking</strong></td>
+              </tr>
+              <tr>
+                <td>Graph, "connected components / cycle detection"</td>
+                <td>Repeated traversal</td>
+                <td><strong>Union-Find</strong></td>
+              </tr>
+              <tr>
+                <td>"Find in sorted / find a boundary"</td>
+                <td>Linear scan</td>
+                <td><strong>Binary search (incl. on the answer)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ms-section" id="s4">
+        <h2><span class="ms-section-num">§4</span>The One Resource</h2>
+        <p>
+          <strong
+            >NeetCode — the free roadmap plus the NeetCode 150 list</strong
+          >
+          (neetcode.io) is the backbone for this plan. Every DSA platform
+          comparison converges on the same honest finding: no platform
+          explicitly teaches pattern recognition on <em>novel</em> problems —
+          none of them close what practitioners call the "identification gap,"
+          which is exactly your stated goal. NeetCode wins as the backbone
+          anyway because it is the most-referenced free resource, organized by
+          pattern rather than popularity, has video walkthroughs for the
+          underlying mechanism, and costs nothing — so no sunk-cost pressure
+          distorts your pacing decisions.
+        </p>
+        <div class="ms-callout amber">
+          <span class="ms-callout-label">What actually closes the gap</span>
+          Not a resource — a protocol. The identification gap is closed by
+          running the Anti-Freeze Protocol (§2) on every problem, without
+          exception, for 30 days. NeetCode supplies the problems and the topic
+          order; the protocol supplies the pattern recognition.
+        </div>
+      </div>
+
+      <div class="ms-section" id="s5">
+        <h2><span class="ms-section-num">§5</span>The 30-Day Plan</h2>
+        <p>
+          Sequenced by pattern <em>dependency</em>, not by difficulty label —
+          nothing appears before its prerequisite. Daily floor regardless of
+          tier:
+          <strong
+            >1 problem run through the full protocol + 1 cold re-solve</strong
+          >
+          of a prior problem, no notes. Miss one day: skip it, do not
+          compensate. Miss two: recovery day at MVD tier only — cramming to
+          catch up is the same maximalism pattern this whole system exists to
+          prevent.
+        </p>
+
+        <details class="ms-accordion domain-card" open>
+          <summary>
+            <span class="week-head">
+              <span
+                >Week 1 · Days 1–7 — Linear Structures &amp; the Protocol
+                Itself</span
+              >
+              <span class="ms-badge teal">Foundations</span>
+            </span>
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              Arrays/Strings → Two Pointers → Sliding Window → Hashing → Stacks
+              / Monotonic Stack.
+            </p>
+            <p>
+              <strong>Goal:</strong> automate the 7-step protocol on easy
+              problems until it runs unconsciously. Speed of the checklist
+              matters more than problem count this week.
+            </p>
+            <div class="tier-grid">
+              <div class="tier-box">
+                <b>MVD</b>2 problems/day, full protocol run on each
+              </div>
+              <div class="tier-box">
+                <b>Standard</b>3/day + 1 cold re-solve of yesterday's hardest
+              </div>
+              <div class="tier-box">
+                <b>Advanced</b>+ 1 problem solved two different ways
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="ms-accordion domain-card">
+          <summary>
+            <span class="week-head">
+              <span>Week 2 · Days 8–14 — Trees &amp; Graphs</span>
+              <span class="ms-badge indigo">Medium territory begins</span>
+            </span>
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              Tree traversals → BST properties → BFS → DFS/backtracking →
+              Union-Find → Topological sort.
+            </p>
+            <p>
+              This is where "medium" difficulty starts. By now the protocol
+              should be catching most freeze points at Step 3 (naming the
+              bottleneck) — that is the signal it is working, not a sign
+              something is wrong.
+            </p>
+          </div>
+        </details>
+
+        <details class="ms-accordion domain-card">
+          <summary>
+            <span class="week-head">
+              <span>Week 3 · Days 15–21 — Dynamic Programming</span>
+              <span class="ms-badge coral"
+                >Hardest week, placed deliberately mid-plan</span
+              >
+            </span>
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              1D → 2D / String → Knapsack → Interval / Tree / Bitmask. Derive
+              every recurrence from first principles before coding — no
+              memorized templates.
+            </p>
+            <p>
+              Placed mid-plan, not last, so spaced repetition touches DP again
+              before day 30 instead of learning it once and moving on.
+            </p>
+          </div>
+        </details>
+
+        <details class="ms-accordion domain-card">
+          <summary>
+            <span class="week-head">
+              <span
+                >Week 4 · Days 22–28 — Heaps, Intervals, Binary Search on
+                Answer, Composition</span
+              >
+              <span class="ms-badge violet">Hard problems, demystified</span>
+            </span>
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              Mostly <strong>composed</strong> problems — two known patterns
+              stacked (e.g. DP + binary search, graph + heap). This is what
+              "hard" actually is, not a new unknown pattern. Every primitive
+              needed already exists by day 21.
+            </p>
+          </div>
+        </details>
+
+        <details class="ms-accordion domain-card">
+          <summary>
+            <span class="week-head">
+              <span>Days 29–30 — Mixed Mock + Retrospective</span>
+              <span class="ms-badge sage">Close the loop</span>
+            </span>
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              Timed, mixed-difficulty, <strong>no topic labels shown</strong> —
+              real interviews do not announce the chapter. Feed every miss back
+              into spaced repetition, same loop as any other interview
+              retrospective.
+            </p>
+          </div>
+        </details>
+
+        <h3>Day Tracker</h3>
+        <p>
+          Click a day to cycle it through pending → done → skipped. Saved
+          locally on this device.
+        </p>
+        <div class="day-legend">
+          <span><i class="pending"></i>Pending</span>
+          <span><i class="done"></i>Done</span>
+          <span><i class="skip"></i>Skipped</span>
+        </div>
+        <div class="day-grid" id="dsa-day-grid"></div>
+        <div class="prog-wrap">
+          <div class="prog-bar">
+            <div class="prog-fill" id="day-fill"></div>
+          </div>
+          <div class="prog-label" id="day-label">0 / 30 done</div>
+        </div>
+      </div>
+
+      <div class="ms-section" id="s6">
+        <h2><span class="ms-section-num">§6</span>Retrieval Cards</h2>
+        <p>
+          Answer from memory before expanding. These are transfer/reasoning
+          prompts, not recognition prompts — that distinction is the entire
+          point of retrieval practice.
+        </p>
+        <div class="retrieval-list">
+          <details class="ms-accordion">
+            <summary>
+              Why does sliding window fail once the array can contain negative
+              numbers?
+            </summary>
+            <div class="ms-accordion-body">
+              Sliding window relies on monotonicity — shrinking the window must
+              monotonically decrease the tracked quantity (sum, count) so you
+              know when to stop shrinking. Negative numbers break that
+              monotonicity: growing the window can decrease the sum, so there is
+              no longer a single correct direction to move. Prefix sum + hashmap
+              (or Kadane-style tracking) replaces it.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              How does a DP recurrence tell you whether the state needs to be 1D
+              or 2D?
+            </summary>
+            <div class="ms-accordion-body">
+              Count the independent variables the recurrence needs to reference
+              to compute the current state. One index (position in array/string)
+              → 1D. Two independent indices that both change independently
+              across subproblems (two strings, or index + a resource like
+              weight/count) → 2D. The recurrence's inputs define the
+              dimensionality, not the problem's surface description.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              BFS vs DFS for shortest path — under what condition does BFS stop
+              being valid?
+            </summary>
+            <div class="ms-accordion-body">
+              BFS finds shortest path by edge count, which only equals shortest
+              path by weight when all edges are equal weight (unweighted, or
+              uniformly weighted). Once edges have differing weights, BFS's
+              level-order guarantee no longer maps to minimum total cost —
+              Dijkstra (weighted BFS via a heap) replaces it.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              Why does a monotonic stack give O(n) amortized instead of O(n²)
+              for "next greater element"?
+            </summary>
+            <div class="ms-accordion-body">
+              Each element is pushed once and popped at most once across the
+              entire run — the total number of push/pop operations across the
+              whole array is bounded by 2n, not n per element. The apparent
+              nested loop never actually does n² work because the inner "pop
+              while smaller" loop's total iterations across all outer steps sum
+              to n, not n·n.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              Given n ≤ 10^5 and an exact optimal answer required, which
+              complexity classes are ruled out before reading the rest of the
+              problem?
+            </summary>
+            <div class="ms-accordion-body">
+              O(n²) is already 10^10 operations — too slow. Anything above
+              roughly O(n log n) is suspect. This immediately rules out
+              brute-force pairwise comparison and most naive
+              DP-without-optimization approaches, and points toward
+              sorting-based, hashmap, two-pointer, heap, or O(n log n) DP
+              solutions before a single line of code is written.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              Two pointers on an unsorted array — what breaks, specifically?
+            </summary>
+            <div class="ms-accordion-body">
+              Two pointers relies on being able to decide which pointer to move
+              based on a comparison that is only meaningful because the array is
+              ordered (move the smaller-side pointer to increase the sum, for
+              example). On an unsorted array that decision has no guaranteed
+              direction — moving either pointer could increase or decrease the
+              target quantity, so the technique degrades to brute force unless
+              you sort first (which changes the complexity budget) or hash
+              instead.
+            </div>
+          </details>
+          <details class="ms-accordion">
+            <summary>
+              Where does "shrink window while invariant violated" show up
+              outside sliding-window problems?
+            </summary>
+            <div class="ms-accordion-body">
+              Same shape as binary search on the answer (shrink the feasible
+              range while the check fails), two-pointer partitioning (shrink one
+              side while a condition holds), and even DP state pruning (discard
+              states that violate a constraint). The general pattern is:
+              maintain an invariant, and whenever it is violated, contract the
+              smallest amount necessary to restore it — rather than restarting
+              the search from scratch.
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="ms-section" id="s7">
+        <h2>
+          <span class="ms-section-num">§7</span>Hard Problems, Demystified
+        </h2>
+        <div class="ms-callout sage">
+          <span class="ms-callout-label">Reframe</span>
+          A "hard" problem is almost never an unknown pattern. It is 2–3 known
+          patterns composed — a DP recurrence that needs binary search to
+          evaluate a transition, or a graph traversal that needs a heap to pick
+          the next node. Once every primitive in §3 is fluent individually, hard
+          problems stop being a different category and become a composition
+          exercise.
+        </div>
+      </div>
+
+      <div class="ms-section" id="s8">
+        <h2><span class="ms-section-num">§8</span>Feynman Check</h2>
+        <p>
+          Explain to yourself, no notes:
+          <em
+            >why does naming the brute-force bottleneck first, before searching
+            for the optimized approach, actually prevent the freeze?</em
+          >
+          If this cannot be answered cleanly, it is the one thing to nail before
+          Day 1 — everything else in this plan depends on that mechanism holding
+          under pressure. Write your answer below; it is saved locally.
+        </p>
+        <textarea
+          class="ms-textarea"
+          id="feynman-box"
+          placeholder="Type your explanation here — no notes, no re-reading §1..."
+          rows="4"
+        ></textarea>
+      </div>
+
+      <div class="ms-summary">
+        <div class="ms-summary-title">The Four Rules</div>
+        <ul style="margin-left: var(--space-5); line-height: 1.8">
+          <li>Consistency &gt; Intensity</li>
+          <li>Progress &gt; Perfection</li>
+          <li>Systems &gt; Motivation</li>
+          <li>Showing up &gt; Optimizing</li>
+        </ul>
+      </div>
+
+      <div class="ms-page-nav">
+        <a href="../../index.html" class="ms-page-nav-btn">← All pages</a>
+        <a href="30day-interview-plan.html" class="ms-page-nav-btn next"
+          >30-Day Interview Sprint →</a
+        >
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ══════════════════════════════════════════════════════════
+           All handlers use event delegation on document — init.js
+           rebuilds the DOM after this script first parses, so any
+           NodeList captured up front would point to detached nodes.
+           ══════════════════════════════════════════════════════════ */
+
+        var STORAGE_PROTOCOL = "pkh-dsa-protocol";
+        var STORAGE_DAYS = "pkh-dsa-30day";
+        var STORAGE_FEYNMAN = "pkh-dsa-feynman";
+
+        /* ── §2: protocol checklist ── */
+        function loadProtocolState() {
+          try {
+            return JSON.parse(localStorage.getItem(STORAGE_PROTOCOL)) || {};
+          } catch (e) {
+            return {};
+          }
+        }
+        function saveProtocolState(state) {
+          try {
+            localStorage.setItem(STORAGE_PROTOCOL, JSON.stringify(state));
+          } catch (e) {}
+        }
+        function updateProtocolProgress() {
+          var rows = document.querySelectorAll(
+            "#protocol-checklist .check-row",
+          );
+          var done = document.querySelectorAll(
+            "#protocol-checklist .check-row .chk.on",
+          ).length;
+          var total = rows.length;
+          var fill = document.getElementById("protocol-fill");
+          var label = document.getElementById("protocol-label");
+          if (fill) fill.style.width = (total ? (done / total) * 100 : 0) + "%";
+          if (label) label.textContent = done + " / " + total + " internalized";
+        }
+        function initProtocol() {
+          var wrap = document.getElementById("protocol-checklist");
+          if (!wrap) return;
+          var state = loadProtocolState();
+          wrap.querySelectorAll(".check-row").forEach(function (row) {
+            var id = row.getAttribute("data-id");
+            if (state[id]) {
+              row.querySelector(".chk").classList.add("on");
+              row.setAttribute("aria-checked", "true");
+            }
+          });
+          updateProtocolProgress();
+        }
+        document.addEventListener("click", function (e) {
+          var row = e.target.closest("#protocol-checklist .check-row");
+          if (!row) return;
+          var chk = row.querySelector(".chk");
+          chk.classList.toggle("on");
+          var on = chk.classList.contains("on");
+          row.setAttribute("aria-checked", on ? "true" : "false");
+          var state = loadProtocolState();
+          state[row.getAttribute("data-id")] = on;
+          saveProtocolState(state);
+          updateProtocolProgress();
+        });
+        document.addEventListener("keydown", function (e) {
+          var row = e.target.closest("#protocol-checklist .check-row");
+          if (!row) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            row.click();
+          }
+        });
+
+        /* ── §5: 30-day tracker grid ── */
+        var DAY_COUNT = 30;
+        function loadDayState() {
+          try {
+            var s = JSON.parse(localStorage.getItem(STORAGE_DAYS));
+            if (Array.isArray(s) && s.length === DAY_COUNT) return s;
+          } catch (e) {}
+          return new Array(DAY_COUNT).fill(0); // 0 pending, 1 done, 2 skipped
+        }
+        function saveDayState(state) {
+          try {
+            localStorage.setItem(STORAGE_DAYS, JSON.stringify(state));
+          } catch (e) {}
+        }
+        function renderDayGrid() {
+          var grid = document.getElementById("dsa-day-grid");
+          if (!grid) return;
+          var state = loadDayState();
+          grid.innerHTML = "";
+          state.forEach(function (s, i) {
+            var cell = document.createElement("div");
+            cell.className =
+              "day-cell" + (s === 1 ? " done" : s === 2 ? " missed" : "");
+            cell.textContent = i + 1;
+            cell.setAttribute("data-idx", i);
+            cell.setAttribute("role", "button");
+            cell.setAttribute("tabindex", "0");
+            grid.appendChild(cell);
+          });
+          var doneCount = state.filter(function (s) {
+            return s === 1;
+          }).length;
+          var fill = document.getElementById("day-fill");
+          var label = document.getElementById("day-label");
+          if (fill) fill.style.width = (doneCount / DAY_COUNT) * 100 + "%";
+          if (label)
+            label.textContent = doneCount + " / " + DAY_COUNT + " done";
+        }
+        function cycleDay(idx) {
+          var state = loadDayState();
+          state[idx] = (state[idx] + 1) % 3;
+          saveDayState(state);
+          renderDayGrid();
+        }
+        document.addEventListener("click", function (e) {
+          var cell = e.target.closest("#dsa-day-grid .day-cell");
+          if (!cell) return;
+          cycleDay(parseInt(cell.getAttribute("data-idx"), 10));
+        });
+        document.addEventListener("keydown", function (e) {
+          var cell = e.target.closest("#dsa-day-grid .day-cell");
+          if (!cell) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            cycleDay(parseInt(cell.getAttribute("data-idx"), 10));
+          }
+        });
+
+        /* ── §8: Feynman box autosave ── */
+        function initFeynmanBox() {
+          var box = document.getElementById("feynman-box");
+          if (!box) return;
+          try {
+            var saved = localStorage.getItem(STORAGE_FEYNMAN);
+            if (saved) box.value = saved;
+          } catch (e) {}
+        }
+        document.addEventListener("input", function (e) {
+          if (e.target && e.target.id === "feynman-box") {
+            try {
+              localStorage.setItem(STORAGE_FEYNMAN, e.target.value);
+            } catch (err) {}
+          }
+        });
+
+        initProtocol();
+        renderDayGrid();
+        initFeynmanBox();
+      })();
+    </script>
+  </body>
+</html>
