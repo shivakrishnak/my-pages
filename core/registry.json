@@ -1,6 +1,6 @@
 {
-  "generated": "2026-07-07T07:21:52Z",
-  "count": 18,
+  "generated": "2026-07-31T16:45:59Z",
+  "count": 19,
   "pages": [
     {
       "title": "5-Day Workout Plan",
@@ -9,7 +9,7 @@
       "icon": "🏋️",
       "order": 1,
       "path": "pages/fitness/workout-plan.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "How to Add a New Page or Project",
@@ -18,7 +18,7 @@
       "icon": "🧭",
       "order": 1,
       "path": "pages/guides/how-to-add-a-page.html",
-      "modified": "2026-07-06"
+      "modified": "2026-07-31"
     },
     {
       "title": "PKH Design System — Complete Reference & User Guide",
@@ -27,7 +27,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/guides/design-system-preview.html",
-      "modified": "2026-07-06"
+      "modified": "2026-07-31"
     },
     {
       "title": "Sample Page",
@@ -36,7 +36,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/guides/sample-page.html",
-      "modified": "2026-07-06"
+      "modified": "2026-07-31"
     },
     {
       "title": "Credit Card Command Center",
@@ -45,7 +45,7 @@
       "icon": "💳",
       "order": 999,
       "path": "pages/hub/credit-card-hub.html",
-      "modified": "2026-07-05"
+      "modified": "2026-07-31"
     },
     {
       "title": "Anki Masterclass — Building Cards That Stick Forever",
@@ -54,7 +54,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/masterclass/anki-masterclass.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part I — The Science",
@@ -63,7 +63,7 @@
       "icon": "🧠",
       "order": 1,
       "path": "pages/mastery/part1.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part II — Voice & Fluency §3-6",
@@ -72,7 +72,7 @@
       "icon": "🎙️",
       "order": 2,
       "path": "pages/mastery/part2a.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part II — Thinking & Communication §7–16",
@@ -81,7 +81,7 @@
       "icon": "💬",
       "order": 3,
       "path": "pages/mastery/part2b.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part II — Advanced Skills §17–27",
@@ -90,7 +90,7 @@
       "icon": "🎯",
       "order": 4,
       "path": "pages/mastery/part2c.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part III & IV — Drills & Execution Plan",
@@ -99,7 +99,7 @@
       "icon": "📋",
       "order": 5,
       "path": "pages/mastery/part3-4.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "Part V — Resources",
@@ -108,16 +108,16 @@
       "icon": "📚",
       "order": 6,
       "path": "pages/mastery/part5.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
     },
     {
       "title": "How to Think & Understand",
-      "description": "A domain-spanning protocol for reading, thinking, and understanding — ten worked examples, live drills, and retrieval practice.",
+      "description": "Why fumbling a word derails you, why sources refuse to merge, and the protocol, five habits, and speaking drills that fix both — ten worked examples across domains.",
       "category": "Thinking & Learning",
       "icon": "🔎",
       "order": 1,
       "path": "pages/mastery/how-to-think-and-understand.html",
-      "modified": "2026-07-06"
+      "modified": "2026-07-31"
     },
     {
       "title": "90-Day Action Plan",
@@ -126,7 +126,16 @@
       "icon": "📅",
       "order": 1,
       "path": "pages/mastery/90day-plan.html",
-      "modified": "2026-06-30"
+      "modified": "2026-07-31"
+    },
+    {
+      "title": "DSA Mastery Protocol",
+      "description": "A 30-day protocol to kill the freeze on medium/hard problems, build pattern recognition from first principles, and become a confident algorithmic thinker.",
+      "category": "Work",
+      "icon": "🧩",
+      "order": 3,
+      "path": "pages/work/dsa-mastery-plan.html",
+      "modified": "2026-07-31"
     },
     {
       "title": "30-Day Interview Sprint · July 2026 · Shiva Krishna K",
@@ -135,7 +144,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/work/30day-interview-plan.html",
-      "modified": "2026-07-07"
+      "modified": "2026-07-31"
     },
     {
       "title": "45-Day Interview Prep Roadmap · KSK",
@@ -144,7 +153,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/work/interview-prep-roadmap.html",
-      "modified": "2026-07-05"
+      "modified": "2026-07-31"
     },
     {
       "title": "Daily OS · Shiva",
@@ -153,7 +162,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/work/daily-poster.html",
-      "modified": "2026-07-03"
+      "modified": "2026-07-31"
     },
     {
       "title": "Peak Performance System · Shiva Krishna K",
@@ -162,7 +171,7 @@
       "icon": "📄",
       "order": 999,
       "path": "pages/work/peak-performance-system.html",
-      "modified": "2026-07-01"
+      "modified": "2026-07-31"
     }
   ]
 }
