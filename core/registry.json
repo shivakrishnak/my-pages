@@ -1,6 +1,6 @@
 {
-  "generated": "2026-07-31T16:45:59Z",
-  "count": 19,
+  "generated": "2026-08-12T02:28:47Z",
+  "count": 20,
   "pages": [
     {
       "title": "5-Day Workout Plan",
@@ -136,6 +136,15 @@
       "order": 3,
       "path": "pages/work/dsa-mastery-plan.html",
       "modified": "2026-07-31"
+    },
+    {
+      "title": "Request Internals: Server to DB and Back",
+      "description": "How a single HTTP request is picked up by a server, assigned a thread, routed through controller, service, and repository layers, hits the database and cache, and maps correctly back to the caller among millions of concurrent requests.",
+      "category": "Work",
+      "icon": "🧵",
+      "order": 4,
+      "path": "pages/work/request-internals.html",
+      "modified": "2026-08-12"
     },
     {
       "title": "30-Day Interview Sprint · July 2026 · Shiva Krishna K",

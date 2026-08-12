@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <title>Request Internals: Server to DB and Back</title>
+    <meta
+      name="description"
+      content="How a single HTTP request is picked up by a server, assigned a thread, routed through controller, service, and repository layers, hits the database and cache, and maps correctly back to the caller among millions of concurrent requests."
+    />
+    <meta name="page-icon" content="🧵" />
+    <meta name="page-category" content="Work" />
+    <meta name="page-order" content="4" />
+
+    <script src="../../core/init.js"></script>
+    <style>
+      /* Page-specific additions on top of shell.css.
+         Unique to this page: concurrency-model toggle, trace simulator,
+         Little's Law capacity calculator, ID-type reference chips. */
+
+      /* ── Pill toggle content panes ── */
+      .model-pane {
+        display: none;
+        animation: fadeUp var(--dur-slow) var(--ease-out) both;
+      }
+      .model-pane.active {
+        display: block;
+      }
+
+      /* ── ID badge legend ── */
+      .id-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin: var(--space-3) 0 var(--space-4);
+      }
+      .id-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-2);
+        background: var(--surface);
+        color: var(--text-2);
+      }
+      .id-chip .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ── Trace simulator ── */
+      .trace-box {
+        background: #16140f;
+        border-radius: var(--radius);
+        padding: var(--space-4) var(--space-5);
+        margin: var(--space-3) 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.8;
+        color: #b8e0b0;
+        min-height: 60px;
+      }
+      .trace-line {
+        opacity: 0;
+        animation: fadeIn var(--dur) var(--ease-out) forwards;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .trace-line .tid {
+        color: #7dd3fc;
+      }
+      .trace-line .sid {
+        color: #fbbf24;
+      }
+      .trace-line .thread {
+        color: #f0abfc;
+      }
+      .trace-line .lbl {
+        color: #6b7280;
+      }
+      .trace-empty {
+        color: var(--text-4);
+        font-family: var(--font);
+        font-style: italic;
+      }
+
+      /* ── Little's Law calculator ── */
+      .calc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+        margin: var(--space-3) 0 var(--space-4);
+      }
+      .calc-field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--text-4);
+        margin-bottom: var(--space-1);
+      }
+      .calc-field input {
+        width: 100%;
+        height: 40px;
+        background: var(--surface);
+        border: 1px solid var(--border-2);
+        border-radius: var(--radius);
+        padding: 0 var(--space-3);
+        font-size: 14px;
+        font-family: var(--font-mono);
+        color: var(--text-1);
+        outline: none;
+      }
+      .calc-field input:focus {
+        border-color: var(--indigo);
+        box-shadow: 0 0 0 3px var(--indigo-ring);
+      }
+      .calc-results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+      }
+      @media (max-width: 640px) {
+        .calc-grid,
+        .calc-results {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── Layer map ── */
+      .layer-map {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: var(--space-4) 0;
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .layer-row {
+        display: flex;
+        gap: var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        align-items: baseline;
+      }
+      .layer-row:last-child {
+        border-bottom: none;
+      }
+      .layer-name {
+        flex: 0 0 150px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--indigo);
+      }
+      .layer-desc {
+        flex: 1;
+        font-size: 13px;
+        color: var(--text-2);
+        line-height: 1.6;
+      }
+      @media (max-width: 640px) {
+        .layer-row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .layer-name {
+          flex: none;
+        }
+      }
+    </style>
+  </head>
+  <body
+    data-layout="full"
+    data-title="Request Internals"
+    data-brand="Interview Prep"
+    data-badge="Systems"
+    data-badge-color="teal"
+    data-toc="true"
+  >
+    <div id="page-content">
+      <div class="ms-hero" style="padding-top: 1rem">
+        <div class="ms-hero-eyebrow">
+          <span class="ms-badge teal">Work</span>
+          <span class="ms-hero-eyebrow-dot"></span>
+          <span
+            >~35 min read · reference encyclopedia · 3 interactive tools</span
+          >
+        </div>
+        <h1>Request Internals: Server to DB and Back</h1>
+        <p class="ms-hero-lead">
+          A goto reference for what actually happens between a client sending a
+          request and a response landing back in its hands &mdash; who picks up
+          the socket, which thread runs your code, how the
+          controller/service/repository chain executes, how the database maps a
+          result back to the exact caller, and how a system with millions of
+          concurrent requests never mixes one response up with another.
+        </p>
+      </div>
+
+      <!-- ═══════════════════════════ §0 ═══════════════════════════ -->
+      <div class="ms-section" id="s0">
+        <h2>
+          <span class="ms-section-num">§0</span>The One Idea Everything Else
+          Follows From
+        </h2>
+        <p>
+          Every question in this page &mdash; how a thread gets picked, how a DB
+          call finds its way back, how millions of requests do not collide
+          &mdash; collapses to one distinction. Learn this first and the rest
+          stops being a list of facts and becomes one mental model applied
+          repeatedly.
+        </p>
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label">Core distinction</span>
+          Inside a single synchronous call stack, correlation is
+          <strong>free</strong> &mdash; the thread itself is the identity of the
+          request, because nothing else can be running on that thread at that
+          instant. The moment you cross a thread boundary, a process boundary,
+          or a queue boundary, that free correlation disappears and the system
+          must carry an <strong>explicit id</strong> to know which response
+          belongs to which request.
+        </div>
+        <p>
+          Almost the entire path &mdash; accept the connection, run the
+          controller, call the service, query the database, check the cache
+          &mdash; happens on
+          <strong
+            >one thread, one call stack, blocking and waiting at each
+            step</strong
+          >. Nothing needs to be tagged with an id, because "the thing waiting
+          for the answer" and "the answer's destination" are the same object:
+          the call frame that is blocked. Only three points in this whole
+          journey break that assumption, and they are exactly the three places
+          where you will find an explicit id in a real system: an async callback
+          inside the app, a message queue, and cross-service tracing. Everything
+          below is organized around locating each layer on this free-vs-explicit
+          spectrum.
+        </p>
+        <div class="id-legend">
+          <span class="id-chip"
+            ><span class="dot" style="background: var(--teal)"></span>Free
+            (thread/stack identity)</span
+          >
+          <span class="id-chip"
+            ><span class="dot" style="background: var(--amber)"></span>Explicit
+            id required</span
+          >
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §1 ═══════════════════════════ -->
+      <div class="ms-section" id="s1">
+        <h2>
+          <span class="ms-section-num">§1</span>How a Connection Lands on a
+          Server
+        </h2>
+        <p>
+          Before any application code runs, the operating system has already
+          done work. A server process calls <code>listen()</code> on a port,
+          which creates a <strong>backlog queue</strong> &mdash; a holding area
+          for TCP connections that have completed their handshake but haven't
+          yet been picked up by the application. The three-way handshake (SYN
+          &rarr; SYN-ACK &rarr; ACK) happens entirely in the kernel; your
+          application code is not involved and does not run yet.
+        </p>
+        <p>
+          Once the handshake is done, the connection sits in the backlog until
+          the server calls <code>accept()</code>, which hands the server a file
+          descriptor representing that specific connection. This is the very
+          first "identity" in the whole chain &mdash; not a request id, just a
+          file descriptor / socket handle that the OS uses to know which bytes
+          belong to which conversation.
+        </p>
+        <div class="ms-callout amber">
+          <span class="ms-callout-label">Why this matters for capacity</span>
+          If the backlog queue fills up faster than the app can
+          <code>accept()</code> connections, the OS starts silently dropping or
+          resetting new connection attempts &mdash; before your app server even
+          logs anything. This is a real, frequently-missed source of "mystery"
+          timeouts under load: the bottleneck is a kernel queue size, not
+          application code.
+        </div>
+        <p>
+          Modern app servers do not accept a connection and then block one
+          thread on it for its entire lifetime by default &mdash; they use an
+          <strong>acceptor thread</strong> whose only job is calling
+          <code>accept()</code> in a loop, and hands each new connection off to
+          something else (a poller, an event loop, or a worker pool) to actually
+          do the work of reading bytes and responding.
+        </p>
+      </div>
+
+      <!-- ═══════════════════════════ §2 ═══════════════════════════ -->
+      <div class="ms-section" id="s2">
+        <h2>
+          <span class="ms-section-num">§2</span>Two Ways a Server Assigns Work
+          to Threads
+        </h2>
+        <p>
+          This is the fork in the road that determines almost everything
+          downstream about how a given app server behaves under load. Toggle
+          between the two models &mdash; you will meet both in a typical
+          Netflix-scale stack, often in the same request path (edge/gateway on
+          one model, business services on the other).
+        </p>
+
+        <div class="ms-pill-selector" id="model-toggle" role="tablist">
+          <button
+            class="ms-pill-option active"
+            data-model="tpr"
+            role="tab"
+            aria-selected="true"
+          >
+            Thread-per-request
+          </button>
+          <button
+            class="ms-pill-option"
+            data-model="loop"
+            role="tab"
+            aria-selected="false"
+          >
+            Event loop / reactive
+          </button>
+        </div>
+
+        <div class="model-pane active" data-pane="tpr">
+          <p>
+            <strong>Examples:</strong> classic Tomcat/Servlet (Spring MVC),
+            traditional Apache, most "boring" synchronous Java/Spring apps.
+          </p>
+          <p>
+            One worker thread is pulled from a fixed-size pool (Tomcat's default
+            max is around 200) and owns the request from the moment headers
+            finish parsing until the response is fully written. If that thread
+            calls the database and the database takes 40ms, the thread sits
+            there <strong>blocked</strong>, doing nothing, for those 40ms
+            &mdash; it cannot serve any other request in the meantime.
+          </p>
+          <ul>
+            <li>
+              <strong>Upside:</strong> simple mental model. The entire
+              controller &rarr; service &rarr; repository chain runs on one
+              stack, so ordinary local variables, <code>ThreadLocal</code>, and
+              stack traces "just work" the way you'd expect.
+            </li>
+            <li>
+              <strong>Downside:</strong> concurrency is capped by thread count,
+              and threads are expensive (roughly 0.5&ndash;1MB of stack memory
+              each, plus OS scheduling overhead). A service dominated by slow
+              I/O wastes most of its threads sitting idle but occupied.
+            </li>
+            <li>
+              <strong>Failure mode:</strong> pool exhaustion. If every thread is
+              blocked waiting on a slow downstream, new requests queue in the
+              acceptor backlog and then time out &mdash; this is the single most
+              common way a thread-per-request service falls over under a slow
+              dependency, and exactly what circuit breakers exist to prevent.
+            </li>
+          </ul>
+        </div>
+
+        <div class="model-pane" data-pane="loop">
+          <p>
+            <strong>Examples:</strong> Netty, Spring WebFlux, Node.js, Vert.x.
+            Netflix's own edge/gateway layer (built on Netty) is a real-world
+            instance of this model at the layer with the highest connection
+            concurrency.
+          </p>
+          <p>
+            A small, fixed number of threads (often one per CPU core) each run
+            an <strong>event loop</strong>. Instead of blocking on I/O, a thread
+            issues a non-blocking call (e.g. "start this DB query") and
+            immediately moves on to service other connections. When the I/O
+            completes, the event loop schedules the continuation (callback) to
+            run &mdash; possibly on a different thread than the one that started
+            it.
+          </p>
+          <ul>
+            <li>
+              <strong>Upside:</strong> a handful of threads can hold tens of
+              thousands of concurrent connections, because a thread is only
+              "busy" during actual CPU work, never while waiting on I/O.
+              Dramatically better resource use for I/O-heavy workloads.
+            </li>
+            <li>
+              <strong>Downside:</strong> request "state" can no longer live
+              implicitly on a call stack or in <code>ThreadLocal</code>, because
+              the code handling step 2 of a request may run on a completely
+              different thread than the code that handled step 1. State must be
+              threaded explicitly through a context object (e.g. Reactor's
+              <code>Context</code>, Node's closures).
+            </li>
+            <li>
+              <strong>Failure mode:</strong> one accidental blocking call (e.g.
+              a synchronous DB driver, or CPU-heavy JSON parsing) on an
+              event-loop thread stalls <em>every</em> connection multiplexed
+              onto that thread, not just one request. A single bad line of code
+              has a much larger blast radius than in the thread-per- request
+              model.
+            </li>
+          </ul>
+        </div>
+
+        <div class="ms-callout teal">
+          <span class="ms-callout-label">Interview-ready framing</span>
+          "Thread-per-request trades throughput-per-core for a simple
+          programming model; event-loop trades a harder programming model for
+          much higher connection concurrency per core. Real systems mix both
+          &mdash; non-blocking at the edge where connection count is highest,
+          blocking/synchronous deeper in the stack where request rate is lower
+          and code simplicity matters more."
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §3 ═══════════════════════════ -->
+      <div class="ms-section" id="s3">
+        <h2>
+          <span class="ms-section-num">§3</span>Inside a Thread-Per-Request
+          Server, Step by Step
+        </h2>
+        <p>
+          Using Tomcat + Spring MVC as the concrete, widely-used example (this
+          is also the model closest to most traditional Spring microservices):
+        </p>
+        <ol class="ms-steps">
+          <li>
+            <strong>Acceptor thread</strong> calls <code>accept()</code>, gets a
+            socket, hands it to a <strong>Poller</strong> (NIO) which watches
+            many sockets at once for "data is ready to read," using OS-level
+            <code>epoll</code>/<code>kqueue</code> so one poller thread can
+            watch thousands of idle keep-alive connections cheaply.
+          </li>
+          <li>
+            When bytes actually arrive on a socket, the Poller hands that socket
+            off to a <strong>worker thread</strong> pulled from Tomcat's
+            executor pool. This is the exact moment a request gets "assigned a
+            thread" &mdash; it is not random, it's whichever worker thread is
+            free (or the next one to free up, if the pool is momentarily full
+            and the work queues).
+          </li>
+          <li>
+            The worker thread parses the raw bytes into an HTTP request line,
+            headers, and body, and constructs
+            <code>HttpServletRequest</code>/<code>HttpServletResponse</code>
+            objects that exist
+            <strong>only for the lifetime of this one call</strong>, owned
+            exclusively by this thread.
+          </li>
+          <li>
+            Spring's <code>DispatcherServlet</code> (the single front controller
+            every request passes through) looks at the URL and HTTP method,
+            consults <code>HandlerMapping</code> to find which
+            <code>@Controller</code> method should handle it, and invokes that
+            method &mdash; <strong>on the same worker thread</strong>, by
+            ordinary Java method call.
+          </li>
+          <li>
+            The controller method's entire call chain &mdash; into the
+            <code>@Service</code>, into the <code>@Repository</code>, into the
+            JDBC driver, back up through each return statement &mdash; is a
+            normal, synchronous, single-threaded call stack. No hand-off happens
+            anywhere in this chain unless the code explicitly starts a new
+            thread or an async task.
+          </li>
+          <li>
+            The controller returns a value (or throws), Spring serializes it
+            back to JSON/XML via an <code>HttpMessageConverter</code>, writes it
+            to the response, and the worker thread is
+            <strong>released back to the pool</strong>, free to pick up the next
+            request.
+          </li>
+        </ol>
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label"
+            >Why Spring's magic ThreadLocal tricks depend on this</span
+          >
+          Spring stores several pieces of "ambient" request context in
+          <code>ThreadLocal</code> maps under the hood &mdash; the current
+          <code>HttpServletRequest</code> (via
+          <code>RequestContextHolder</code>), the current transaction (via
+          <code>TransactionSynchronizationManager</code>), security context (via
+          <code>SecurityContextHolder</code>). This is exactly why
+          <code>@RequestScope</code> beans and declarative
+          <code>@Transactional</code> "just work" without you passing anything
+          explicitly &mdash; and exactly why the same tricks break or need
+          special handling (Reactor Context propagation) once you move to
+          WebFlux, because the code resuming after an async I/O call may run on
+          a different thread than the one that set the <code>ThreadLocal</code>.
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §4 ═══════════════════════════ -->
+      <div class="ms-section" id="s4">
+        <h2>
+          <span class="ms-section-num">§4</span>Controller &rarr; Service &rarr;
+          Repository, Precisely
+        </h2>
+        <div class="layer-map">
+          <div class="layer-row">
+            <div class="layer-name">DispatcherServlet</div>
+            <div class="layer-desc">
+              Single front controller for the whole app. Matches URL+method to a
+              handler via <code>HandlerMapping</code>, runs any registered
+              filters/interceptors (auth, logging, CORS) before and after, and
+              catches unhandled exceptions to map them to HTTP status codes via
+              <code>@ExceptionHandler</code>.
+            </div>
+          </div>
+          <div class="layer-row">
+            <div class="layer-name">Controller</div>
+            <div class="layer-desc">
+              Deserializes the request body (JSON &rarr; Java object via
+              Jackson), validates input (<code>@Valid</code>), and does
+              essentially <em>no business logic</em> &mdash; it exists purely to
+              translate HTTP concerns into a plain method call on the service
+              layer, and translate the service's return value back into an HTTP
+              response.
+            </div>
+          </div>
+          <div class="layer-row">
+            <div class="layer-name">Service</div>
+            <div class="layer-desc">
+              Owns business logic and transaction boundaries
+              (<code>@Transactional</code>). May call multiple repositories,
+              other internal services, or external service clients. This is
+              where fan-out to other microservices typically originates.
+            </div>
+          </div>
+          <div class="layer-row">
+            <div class="layer-name">Repository / DAO</div>
+            <div class="layer-desc">
+              Translates method calls into SQL (via JPA/Hibernate or a
+              JdbcTemplate). Borrows a connection from the pool, executes, maps
+              the result set to objects, returns the connection.
+            </div>
+          </div>
+        </div>
+        <p>
+          A subtlety worth internalizing: <code>@Transactional</code> works by
+          wrapping the annotated method in a dynamic proxy. When you call a
+          transactional service method, you are actually calling the proxy
+          first, which opens (or joins) a transaction, stores it in a
+          <code>ThreadLocal</code>, invokes the real method, and commits or
+          rolls back afterward &mdash; still all synchronously on that one
+          worker thread. If that method spawns a new thread internally (e.g. via
+          <code>@Async</code> without careful propagation), that new thread does
+          <strong>not</strong> automatically see the same transaction, which is
+          a very common source of subtle bugs.
+        </p>
+      </div>
+
+      <!-- ═══════════════════════════ §5 ═══════════════════════════ -->
+      <div class="ms-section" id="s5">
+        <h2>
+          <span class="ms-section-num">§5</span>The Database Layer: Connection
+          Pooling and Mapping the Result Back
+        </h2>
+        <p>
+          This is usually where people expect some clever id-based lookup to
+          exist, and the honest answer is: <strong>it doesn't need one</strong>.
+          The DB call is still synchronous and still runs on the same worker
+          thread that has been executing the whole request. The "mapping" of a
+          result back to the right caller is simply: the thread that sent the
+          query is the thread that is blocked reading the response on the same
+          TCP connection. There is exactly one query in flight on that
+          connection at that moment.
+        </p>
+        <ol class="ms-steps">
+          <li>
+            The repository asks the connection pool (HikariCP is the standard in
+            the Spring ecosystem) for a connection. HikariCP keeps a pool of
+            already-open, already-authenticated TCP connections to the database,
+            because opening a brand-new DB connection per request (TCP handshake
+            + auth handshake) is far too slow to do on every call.
+          </li>
+          <li>
+            The pool hands the calling thread one <code>Connection</code>
+            object, exclusively, for the duration of this unit of work. No other
+            thread can use that same connection concurrently &mdash; this
+            exclusivity is exactly what makes the "no id needed" logic hold at
+            the DB layer too.
+          </li>
+          <li>
+            The driver sends a parameterized/prepared SQL statement over that
+            connection's TCP socket, using the database's wire protocol. The
+            thread blocks, waiting for bytes back on that same socket.
+          </li>
+          <li>
+            The database executes the query and streams the result set back over
+            the same connection. Because it is the same TCP connection that sent
+            the query, the database doesn't need to "know" which application
+            thread asked &mdash; the OS/network stack already guarantees the
+            bytes land back on the same socket, which is exclusively owned by
+            the calling thread right now.
+          </li>
+          <li>
+            The ORM (Hibernate) or mapper (JdbcTemplate's
+            <code>RowMapper</code>) converts raw rows into Java objects, still
+            on the same thread, and the connection is
+            <strong>returned to the pool</strong> (not closed &mdash; pooled
+            connections stay open and get reused by the next borrower).
+          </li>
+        </ol>
+        <div class="ms-callout amber">
+          <span class="ms-callout-label"
+            >Sizing the pool &mdash; a formula worth memorizing</span
+          >
+          HikariCP's own guidance, derived from queueing theory, is roughly
+          <code
+            >connections = (core_count &times; 2) +
+            effective_spindle_count</code
+          >
+          &mdash; deliberately much smaller than your thread pool size, because
+          a database's actual throughput ceiling is CPU/disk bound, not
+          connection-count bound. A common mistake under load is increasing pool
+          size to "fix" timeouts, which often makes it worse: more connections
+          just means more concurrent queries fighting over the same finite DB
+          CPU/IO, increasing contention.
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §6 ═══════════════════════════ -->
+      <div class="ms-section" id="s6">
+        <h2>
+          <span class="ms-section-num">§6</span>Caches: Where an Explicit Key
+          First Appears
+        </h2>
+        <p>
+          The cache layer is the first place in this journey where you'll
+          actually find a deliberately-constructed identifier &mdash; but it's a
+          <strong>cache key</strong>, built from the request's own parameters,
+          not a generated correlation id. Something like
+          <code>user:12345:profile</code> or
+          <code>title:88203:availability:IN</code>.
+        </p>
+        <p>
+          The call to a distributed cache (Redis, or EVCache in Netflix's stack)
+          is a network hop just like the DB call, but the correlation logic is
+          identical: the calling thread issues a GET, blocks on that same
+          socket, and reads the response &mdash; still one thread, one
+          connection, one in-flight request, no id required for basic
+          request/response mapping.
+        </p>
+        <div class="ms-example">
+          <div class="ms-example-label good">
+            Cache-aside (read-through) pattern
+          </div>
+          <div class="ms-example-body good">
+            Check cache by key &rarr; hit: return immediately. Miss: query the
+            database, write the result into the cache with a TTL, then return
+            it. Still entirely synchronous on the same thread as the rest of the
+            request.
+          </div>
+        </div>
+        <div class="ms-callout coral">
+          <span class="ms-callout-label">Failure mode: cache stampede</span>
+          If a popular key expires and thousands of concurrent requests hit a
+          cache miss at the same instant, all of them fall through to the
+          database simultaneously, which can look like a self-inflicted
+          denial-of-service. Standard fixes: a short-lived lock so only one
+          request repopulates the key while others wait (single-flight),
+          jittered TTLs so keys don't expire in synchronized batches, and
+          serving slightly-stale data while a background refresh runs.
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §7 ═══════════════════════════ -->
+      <div class="ms-section" id="s7">
+        <h2>
+          <span class="ms-section-num">§7</span>Message Queues: Where an
+          Explicit Correlation Id Becomes Mandatory
+        </h2>
+        <p>
+          Everything above was one continuous, blocking call stack. A message
+          queue is the first place that assumption genuinely breaks: the
+          producer publishes a message and moves on &mdash; the code that
+          eventually processes it runs on a
+          <strong
+            >different thread, different process, possibly a different machine,
+            possibly minutes later</strong
+          >. There is no shared call stack left to rely on, so the system has to
+          carry an explicit id to reconnect a response to its original request.
+        </p>
+        <p>
+          The standard pattern (used for RPC-style request/response over a
+          broker, and conceptually the ancestor of most async correlation you'll
+          see):
+        </p>
+        <ol class="ms-steps">
+          <li>
+            The caller generates a <code>correlationId</code> (typically a UUID,
+            or reuses the request's trace id &mdash; see §8), and publishes a
+            message carrying that id plus a <code>replyTo</code> header naming
+            the queue/topic where the response should be sent.
+          </li>
+          <li>
+            The caller either registers a callback keyed by that
+            <code>correlationId</code> in a local in-memory map and returns
+            immediately (fully async), or blocks on a <code>Future</code>/latch
+            tied to that same id with a timeout (synchronous-looking RPC built
+            on top of an async transport &mdash; this is literally how libraries
+            like Spring's <code>AsyncRabbitTemplate</code> implement
+            request/reply).
+          </li>
+          <li>
+            A consumer, on a different thread/process, picks the message off the
+            queue, processes it, and publishes a response message to the
+            <code>replyTo</code> destination, carrying the <em>same</em>
+            <code>correlationId</code> unchanged.
+          </li>
+          <li>
+            The original caller's listener thread receives the response message,
+            reads the <code>correlationId</code>, looks up the pending map or
+            completes the matching <code>Future</code>, and the "response" is
+            delivered &mdash; on a thread that may be completely different from
+            the one that sent the original request.
+          </li>
+        </ol>
+        <p>
+          Kafka's analogous concept is slightly different in shape but solves
+          the same underlying problem: a <strong>partition key</strong>
+          (often the entity id, e.g. account id) ensures all events for that
+          entity land on the same partition in order, so a consumer
+          reconstructing state for that entity never has to reconcile
+          out-of-order or cross-partition events for it.
+        </p>
+      </div>
+
+      <!-- ═══════════════════════════ §8 ═══════════════════════════ -->
+      <div class="ms-section" id="s8">
+        <h2>
+          <span class="ms-section-num">§8</span>Distributed Tracing: The Real
+          Answer to "Millions of Requests"
+        </h2>
+        <p>
+          Here is the direct answer to the actual question underneath "how does
+          the system correctly map each of millions of concurrent requests."
+          <strong>It is not one clever global id doing the routing work</strong>
+          &mdash; the response getting back to the right client is guaranteed at
+          a much lower level, for free, by the same mechanism as §1: the TCP
+          connection (and, upstream of that, the load balancer/NAT's own
+          connection tracking tables). The OS and network stack already know
+          exactly which socket a response belongs to; your application never has
+          to solve that problem itself.
+        </p>
+        <p>
+          What an explicit id <em>does</em> solve is a completely different
+          problem: once a single user action fans out across dozens of
+          microservices running on hundreds of machines, how does a human
+          reconstruct "everything that happened for this one request" out of
+          millions of interleaved log lines? That's what a
+          <strong>trace id</strong> is for.
+        </p>
+        <ol class="ms-steps">
+          <li>
+            The very first hop that sees the request (the edge/gateway, or the
+            client itself) generates a globally unique
+            <strong>trace id</strong> if one doesn't already exist on the
+            incoming request, and a <strong>span id</strong> representing this
+            specific hop's unit of work.
+          </li>
+          <li>
+            The trace id is propagated on every outgoing call this hop makes to
+            another service, via a standard header &mdash; the modern W3C
+            standard is
+            <code
+              >traceparent:
+              00-&lt;trace-id&gt;-&lt;parent-span-id&gt;-&lt;flags&gt;</code
+            >, and the older but still very common scheme (used heavily in
+            Spring Cloud Sleuth / Zipkin-based stacks, close to what a
+            Netflix-style Java stack uses) is <code>X-B3-TraceId</code> /
+            <code>X-B3-SpanId</code>.
+          </li>
+          <li>
+            Every downstream service that receives the request reads the
+            incoming trace id, generates a <em>new</em> span id for its own work
+            (keeping the same trace id), logs every line tagged with both ids,
+            and propagates the trace id further on any calls it makes.
+          </li>
+          <li>
+            After the fact, a tracing backend (Zipkin, Jaeger, or Netflix's own
+            internal tooling) collects spans from every service and stitches
+            them into one tree, keyed purely by the shared trace id &mdash;
+            giving you a full waterfall view of one user action across every
+            service it touched, even though none of those services ever directly
+            talked to each other about ids.
+          </li>
+        </ol>
+        <div class="ms-callout violet">
+          <span class="ms-callout-label">The distinction to keep sharp</span>
+          Response routing back to the client = solved by TCP/connection
+          identity, invisible to your code, works even if your app never heard
+          of a trace id. Cross-service log/debug correlation = solved by an
+          explicit trace id you must deliberately propagate in headers.
+          Conflating these two in an interview answer is the most common way
+          this topic gets muddled &mdash; keep them as two separate mechanisms
+          solving two separate problems.
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §9 interactive: id types ═══════════════════════════ -->
+      <div class="ms-section" id="s9">
+        <h2>
+          <span class="ms-section-num">§9</span>Quick Reference: Every Id You'll
+          Actually Encounter
+        </h2>
+        <div class="ms-table-wrap">
+          <table class="ms-table">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Scope</th>
+                <th>Who generates it</th>
+                <th>Solves</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Socket / file descriptor</strong></td>
+                <td>One TCP connection</td>
+                <td>OS kernel</td>
+                <td>
+                  Which bytes belong to which conversation, at the network level
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Thread id / stack</strong></td>
+                <td>One synchronous call chain</td>
+                <td>App server / JVM</td>
+                <td>
+                  Free correlation across controller &rarr; service &rarr;
+                  repository &rarr; DB, no extra bookkeeping needed
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Cache key</strong></td>
+                <td>One cached value</td>
+                <td>
+                  Application code, deliberately built from request params
+                </td>
+                <td>
+                  Looking up the right cached value, not request correlation
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Correlation id</strong></td>
+                <td>One async request/reply exchange</td>
+                <td>The producer, at publish time</td>
+                <td>
+                  Matching an async response message back to the caller waiting
+                  for it
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Trace id / span id</strong></td>
+                <td>One end-to-end user action across N services</td>
+                <td>The first service that sees the request</td>
+                <td>
+                  Reconstructing a distributed timeline for
+                  debugging/observability, after the fact
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Idempotency key</strong></td>
+                <td>One logical write operation, across retries</td>
+                <td>The client, before the first attempt</td>
+                <td>
+                  Making a retried request safe to apply twice without
+                  double-effect
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §10 interactive: trace simulator ═══════════════════════════ -->
+      <div class="ms-section" id="s10">
+        <h2>
+          <span class="ms-section-num">§10</span>Watch One Request Get Traced
+          Hop by Hop
+        </h2>
+        <p>
+          Run the simulation below. It generates one trace id and threads it
+          through a realistic hop sequence &mdash; gateway, service, cache miss,
+          database, response &mdash; assigning a fresh span id and thread name
+          at each hop, exactly as described in §8.
+        </p>
+        <button class="ms-btn primary" id="run-trace">
+          Simulate a request
+        </button>
+        <div class="trace-box" id="trace-output">
+          <span class="trace-empty"
+            >Click "Simulate a request" to generate a trace.</span
+          >
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §11 interactive: Little's Law ═══════════════════════════ -->
+      <div class="ms-section" id="s11">
+        <h2>
+          <span class="ms-section-num">§11</span>Concurrency Math: How Many
+          Threads Do You Actually Need
+        </h2>
+        <p>
+          This is the calculation that explains why event-loop servers exist and
+          gives you a real number to reason with in a capacity-planning
+          interview question. It's <strong>Little's Law</strong>:
+          <code>L = &lambda; &times; W</code> &mdash; the average number of
+          requests concurrently "in the system" equals the arrival rate
+          multiplied by the average time each request spends being processed.
+        </p>
+        <div class="ms-framework">
+          <div class="ms-framework-name">Try it</div>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="calc-rps">Requests / second (&lambda;)</label>
+              <input type="number" id="calc-rps" value="50000" min="1" />
+            </div>
+            <div class="calc-field">
+              <label for="calc-latency">Avg latency, ms (W)</label>
+              <input type="number" id="calc-latency" value="20" min="1" />
+            </div>
+            <div class="calc-field">
+              <label for="calc-threads">Threads per box</label>
+              <input type="number" id="calc-threads" value="200" min="1" />
+            </div>
+          </div>
+          <div class="calc-results">
+            <div class="ms-stat-card">
+              <div class="ms-stat-num indigo" id="calc-concurrent">&mdash;</div>
+              <div class="ms-stat-label">
+                Concurrent in-flight requests, system-wide
+              </div>
+            </div>
+            <div class="ms-stat-card">
+              <div class="ms-stat-num teal" id="calc-boxes">&mdash;</div>
+              <div class="ms-stat-label">
+                Boxes needed just to hold that concurrency (thread-per-request)
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ms-callout teal">
+          <span class="ms-callout-label">The point this makes</span>
+          At 50,000 req/s and 20ms average latency, roughly 1,000 requests are
+          "in flight" system-wide at any given instant &mdash; not 50,000. This
+          is why raw RPS numbers are the wrong number to size thread pools
+          against; concurrency (L), not arrival rate, is what consumes threads,
+          connections, and memory. It's also exactly why an I/O-wait-dominated
+          edge layer benefits so much from an event-loop model: those 1,000 "in
+          flight" requests spend almost all of that 20ms waiting on I/O, not
+          doing CPU work, so far fewer real OS threads are needed to hold them.
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ §12 ═══════════════════════════ -->
+      <div class="ms-section" id="s12">
+        <h2><span class="ms-section-num">§12</span>Common Misconceptions</h2>
+        <div class="ms-example">
+          <div class="ms-example-label bad">Misconception</div>
+          <div class="ms-example-body bad">
+            "The load balancer decides which thread on the server handles my
+            request."
+          </div>
+        </div>
+        <p>
+          The load balancer only ever picks a <strong>server instance</strong>.
+          Which of that server's own internal threads ends up running the code
+          is a completely separate, internal decision the load balancer has no
+          visibility into and no involvement with.
+        </p>
+        <div class="ms-example">
+          <div class="ms-example-label bad">Misconception</div>
+          <div class="ms-example-body bad">
+            "Correlation ids are what stop my response from going to somebody
+            else."
+          </div>
+        </div>
+        <p>
+          That guarantee comes from TCP connection identity and the load
+          balancer/NAT's connection-tracking tables, not from any
+          application-level id. Correlation ids solve async matching and
+          cross-service debugging &mdash; a system with zero correlation ids
+          anywhere still never sends your response to another user.
+        </p>
+        <div class="ms-example">
+          <div class="ms-example-label bad">Misconception</div>
+          <div class="ms-example-body bad">
+            "The database tags each row with a request id so it knows who
+            asked."
+          </div>
+        </div>
+        <p>
+          The database has no concept of your application's requests at all. It
+          just streams a result set back down the same TCP session that sent the
+          query, synchronously, to whichever thread is sitting there blocked
+          reading it.
+        </p>
+        <div class="ms-example">
+          <div class="ms-example-label bad">Misconception</div>
+          <div class="ms-example-body bad">
+            "Thread pool size equals maximum concurrent users."
+          </div>
+        </div>
+        <p>
+          Thread pool size limits <strong>actively-being-processed</strong>
+          requests, not total connected clients. Thanks to HTTP keep-alive, far
+          more clients can hold an open, idle connection (parked on a cheap
+          event-loop poller, not occupying a worker thread) than can be
+          simultaneously executing controller code.
+        </p>
+      </div>
+
+      <!-- ═══════════════════════════ §13 ═══════════════════════════ -->
+      <div class="ms-section" id="s13">
+        <h2>
+          <span class="ms-section-num">§13</span>Say This in an Interview
+          (BLUF/PRE Compressed)
+        </h2>
+        <div class="ms-quote">
+          "Within one service, a request is correlated for free &mdash; the
+          worker thread's own call stack is the identity, from the moment it
+          picks up the socket through controller, service, repository, and the
+          DB call, because each of those is a blocking call on the same thread.
+          Explicit ids only appear where that assumption breaks: cache keys are
+          built from request params, correlation ids appear the moment you go
+          through a message queue because the responder runs on a different
+          thread or machine, and trace ids exist purely for stitching logs
+          across services after the fact &mdash; not for actually routing the
+          response, which TCP already guarantees for free."
+          <cite>&mdash; one-breath version, expand any clause on request</cite>
+        </div>
+      </div>
+
+      <div class="ms-summary">
+        <div class="ms-summary-title">Retrieval Check</div>
+        <ul class="ms-checklist">
+          <li>
+            Why does a synchronous controller &rarr; service &rarr; repository
+            chain need zero explicit ids to correlate correctly?
+          </li>
+          <li>
+            Name the three points in this journey where free thread-stack
+            correlation breaks down, and what replaces it at each.
+          </li>
+          <li>
+            What specifically guarantees your HTTP response reaches your browser
+            and not another user's &mdash; and why is that not the job of a
+            trace id?
+          </li>
+          <li>
+            Given 30,000 req/s at 15ms average latency, estimate concurrent
+            in-flight requests without opening the calculator above.
+          </li>
+          <li>
+            Why does moving from Tomcat/MVC to WebFlux break naive use of
+            <code>ThreadLocal</code>-based request context?
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ── §2 concurrency model pill toggle (event delegation) ── */
+        document.addEventListener("click", function (e) {
+          var btn = e.target.closest("#model-toggle .ms-pill-option");
+          if (!btn) return;
+          var toggle = btn.closest("#model-toggle");
+          toggle.querySelectorAll(".ms-pill-option").forEach(function (b) {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          var model = btn.getAttribute("data-model");
+          document.querySelectorAll(".model-pane").forEach(function (p) {
+            p.classList.toggle("active", p.getAttribute("data-pane") === model);
+          });
+        });
+
+        /* ── §10 trace simulator ── */
+        function randHex(len) {
+          var chars = "0123456789abcdef";
+          var out = "";
+          for (var i = 0; i < len; i++)
+            out += chars[Math.floor(Math.random() * 16)];
+          return out;
+        }
+
+        function runTrace() {
+          var out = document.getElementById("trace-output");
+          if (!out) return;
+          var traceId = randHex(32);
+          var threads = [
+            "nio-8443-exec-7",
+            "nio-8443-exec-14",
+            "pool-2-thread-9",
+            "hikari-conn-3",
+            "nio-8443-exec-7",
+          ];
+          var hops = [
+            {
+              label: "EDGE / GATEWAY",
+              detail:
+                "received request, generated trace id (none present on inbound)",
+            },
+            {
+              label: "ACCOUNT-SERVICE",
+              detail:
+                "DispatcherServlet routed to AccountController#getBilling",
+            },
+            {
+              label: "CACHE (EVCache)",
+              detail: "GET billing:acct-88214 &rarr; MISS",
+            },
+            {
+              label: "DATABASE (via HikariCP)",
+              detail:
+                "borrowed connection, SELECT ... WHERE account_id = ?, 11ms",
+            },
+            {
+              label: "EDGE / GATEWAY",
+              detail: "response written back on original client connection",
+            },
+          ];
+          out.innerHTML = "";
+          hops.forEach(function (hop, idx) {
+            var spanId = randHex(16);
+            var line = document.createElement("div");
+            line.className = "trace-line";
+            line.style.animationDelay = idx * 0.35 + "s";
+            line.innerHTML =
+              '<span class="lbl">[' +
+              hop.label +
+              ']</span> trace=<span class="tid">' +
+              traceId +
+              '</span> span=<span class="sid">' +
+              spanId +
+              '</span> thread=<span class="thread">' +
+              threads[idx] +
+              "</span>\n  " +
+              hop.detail;
+            out.appendChild(line);
+          });
+        }
+
+        document.addEventListener("click", function (e) {
+          if (e.target && e.target.id === "run-trace") runTrace();
+        });
+
+        /* ── §11 Little's Law calculator ── */
+        function updateCalc() {
+          var rpsEl = document.getElementById("calc-rps");
+          var latEl = document.getElementById("calc-latency");
+          var thrEl = document.getElementById("calc-threads");
+          var concEl = document.getElementById("calc-concurrent");
+          var boxEl = document.getElementById("calc-boxes");
+          if (!rpsEl || !latEl || !thrEl || !concEl || !boxEl) return;
+
+          var rps = parseFloat(rpsEl.value) || 0;
+          var latencyMs = parseFloat(latEl.value) || 0;
+          var threadsPerBox = parseFloat(thrEl.value) || 1;
+
+          var concurrent = rps * (latencyMs / 1000);
+          var boxes = Math.ceil(concurrent / threadsPerBox);
+
+          concEl.textContent = Math.round(concurrent).toLocaleString();
+          boxEl.textContent =
+            boxes.toLocaleString() + (boxes === 1 ? " box" : " boxes");
+        }
+
+        document.addEventListener("input", function (e) {
+          if (e.target && e.target.closest && e.target.closest(".calc-field")) {
+            updateCalc();
+          }
+        });
+
+        if (document.getElementById("calc-rps")) updateCalc();
+      })();
+    </script>
+  </body>
+</html>
