@@ -1,7 +1,16 @@
 {
-  "generated": "2026-08-12T02:28:47Z",
-  "count": 20,
+  "generated": "2026-08-22T04:58:30Z",
+  "count": 21,
   "pages": [
+    {
+      "title": "Systems Encyclopedia — Backend & Distributed Systems Internals",
+      "description": "A goto reference covering HTTP, API design, databases, caching, concurrency, messaging, distributed systems, reliability, security, observability, scaling and more, with mechanics, trade-offs, failure modes and real examples for every keyword.",
+      "category": "Encyclopedia",
+      "icon": "📚",
+      "order": 1,
+      "path": "pages/work/systems-encyclopedia.html",
+      "modified": "2026-08-22"
+    },
     {
       "title": "5-Day Workout Plan",
       "description": "A 5-day upper/lower strength and conditioning plan for Cult Neo Gym Mallapur, with back-care built in and a full step-by-step exercise reference library.",
@@ -135,7 +144,7 @@
       "icon": "🧩",
       "order": 3,
       "path": "pages/work/dsa-mastery-plan.html",
-      "modified": "2026-07-31"
+      "modified": "2026-08-12"
     },
     {
       "title": "Request Internals: Server to DB and Back",
