@@ -153,6 +153,43 @@
         line-height: var(--leading-relaxed);
         margin: 0;
       }
+
+      /* Inline SVG diagrams embedded per keyword */
+      .diagram-wrap {
+        margin: var(--space-5) 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        padding: var(--space-4);
+        box-shadow: var(--shadow-xs);
+      }
+      .diagram-wrap svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .diagram-caption {
+        margin-top: var(--space-3);
+        font-size: 12px;
+        color: var(--text-3);
+        text-align: center;
+        line-height: 1.5;
+      }
+      .diagram-svg-label {
+        font-family: var(--font);
+        font-size: 12px;
+        fill: var(--text-2);
+      }
+      .diagram-svg-label.small {
+        font-size: 10.5px;
+        fill: var(--text-3);
+      }
+      .diagram-svg-title {
+        font-family: var(--font);
+        font-size: 12px;
+        font-weight: 700;
+        fill: #fff;
+      }
     </style>
   </head>
   <body
@@ -194,6 +231,7 @@
       </div>
 
       <div class="quick-jump">
+        <a href="#t-numbers">🔢 Numbers to Know</a>
         <a href="#t-http">🌐 HTTP &amp; Networking</a>
         <a href="#t-api">🔌 API Design</a>
         <a href="#t-db">🗄️ Databases</a>
@@ -218,6 +256,171 @@
         <a href="#t-prod">🧭 Production Thinking</a>
         <a href="#t-debug">🐞 Debugging</a>
         <a href="#t-scalebehav">🌊 Scale Behavior</a>
+      </div>
+
+      <hr class="ms-divider" />
+
+      <!-- ═══════════════════ §0 NUMBERS EVERY ENGINEER SHOULD KNOW ═══════════════════ -->
+      <div class="ms-section" id="t-numbers">
+        <h2>
+          <span class="ms-section-num">§0</span>Numbers Every Engineer Should
+          Know
+        </h2>
+        <p>
+          This is the intuition check behind almost every estimation step in
+          <a href="#t-sysdesign">§21</a>'s System Design flow, and the reason
+          hedging (<a href="#t-distapi">§18</a>), tail latency (<a
+            href="#t-perf"
+            >§14</a
+          >), and cache placement (<a href="#t-cache">§5</a>) matter as much as
+          they do:
+          <strong
+            >every layer between L1 cache and a cross-region network call is
+            roughly 10&ndash;1000x slower than the layer above it.</strong
+          >
+          Memorizing exact numbers matters less than internalizing the
+          <em>relative</em> gaps — knowing that a network round trip inside one
+          datacenter costs roughly what 10,000 sequential memory accesses cost
+          is what lets you eyeball a design and immediately spot where the real
+          bottleneck will be, before writing a single line of code.
+        </p>
+
+        <div class="ms-table-wrap">
+          <table class="ms-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Approx. Latency</th>
+                <th>Relative to L1 (~1ns)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>L1 cache reference</td>
+                <td class="hi">~1 ns</td>
+                <td>1×</td>
+              </tr>
+              <tr>
+                <td>L2 cache reference</td>
+                <td class="hi">~4 ns</td>
+                <td>4×</td>
+              </tr>
+              <tr>
+                <td>Branch misprediction</td>
+                <td>~5 ns</td>
+                <td>5×</td>
+              </tr>
+              <tr>
+                <td>Mutex lock/unlock (uncontended)</td>
+                <td>~20&ndash;25 ns</td>
+                <td>~20×</td>
+              </tr>
+              <tr>
+                <td>Main memory (RAM) reference</td>
+                <td class="med">~100 ns</td>
+                <td>~100×</td>
+              </tr>
+              <tr>
+                <td>Compress 1 KB with a fast codec</td>
+                <td class="med">~2&ndash;10 μs</td>
+                <td>~5,000×</td>
+              </tr>
+              <tr>
+                <td>Send 1 KB over a 1 Gbps network</td>
+                <td class="med">~10 μs</td>
+                <td>~10,000×</td>
+              </tr>
+              <tr>
+                <td>SSD random read</td>
+                <td class="med">~100&ndash;150 μs</td>
+                <td>~100,000×</td>
+              </tr>
+              <tr>
+                <td>Round trip within same datacenter/AZ</td>
+                <td class="med">~0.3&ndash;0.5 ms</td>
+                <td>~400,000×</td>
+              </tr>
+              <tr>
+                <td>Read 1 MB sequentially from SSD</td>
+                <td class="bad">~1 ms</td>
+                <td>~1,000,000×</td>
+              </tr>
+              <tr>
+                <td>HDD seek</td>
+                <td class="bad">~2&ndash;10 ms</td>
+                <td>~5,000,000×</td>
+              </tr>
+              <tr>
+                <td>Round trip same continent (e.g. US East&ndash;West)</td>
+                <td class="bad">~40&ndash;60 ms</td>
+                <td>~50,000,000×</td>
+              </tr>
+              <tr>
+                <td>Round trip across continents (e.g. US&ndash;India)</td>
+                <td class="bad">~150&ndash;250 ms</td>
+                <td>~200,000,000×</td>
+              </tr>
+              <tr>
+                <td>TCP + TLS handshake (fresh connection, cross-region)</td>
+                <td class="bad">~300&ndash;500 ms</td>
+                <td>~400,000,000×</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label"
+            >Why this table matters in practice</span
+          >
+          Three of the biggest recurring design decisions on this page fall
+          directly out of these numbers: caching (<a href="#t-cache">§5</a>)
+          exists because RAM is ~100,000× faster than an SSD random read;
+          connection pooling (<a href="#t-http">§1</a>) exists because a fresh
+          TLS handshake costs as much as roughly a million memory accesses; and
+          hedging/fan-out design (<a href="#t-distapi">§18</a>) exists because a
+          single slow cross-region call can cost more than the rest of a
+          request's entire compute time combined. When estimating a design (<a
+            href="#t-sysdesign"
+            >§21</a
+          >), sanity-check every "this should be fast" claim against this table
+          before trusting it.
+        </div>
+
+        <h3>Orders of Magnitude for Data &amp; Time</h3>
+        <div class="ms-grid-2">
+          <div class="ms-card">
+            <div class="ms-card-title">Data size</div>
+            <div class="ms-card-body">
+              1 KB ≈ a short JSON object &middot; 1 MB ≈ a compressed photo
+              &middot; 1 GB ≈ ~1,000 photos or a small table's worth of rows
+              &middot; 1 TB ≈ a full production database for a mid-size app
+              &middot; 1 PB ≈ roughly what a large-scale analytics warehouse
+              ingests in weeks, not years.
+            </div>
+          </div>
+          <div class="ms-card">
+            <div class="ms-card-title">Time per day</div>
+            <div class="ms-card-body">
+              1 request/sec ≈ ~86,400 requests/day. A service doing 1M
+              requests/day averages ~12 req/sec &mdash; but peak traffic (<a
+                href="#t-scale"
+                >§10</a
+              >, <a href="#t-prod">§22</a>) is commonly 3&ndash;10× that
+              average, which is the number that actually determines
+              provisioning, not the daily average.
+            </div>
+          </div>
+        </div>
+
+        <div class="ms-callout amber">
+          <span class="ms-callout-label">A common estimation trap</span>
+          Sizing capacity off average daily traffic instead of peak traffic is
+          one of the most common system-design interview mistakes — real traffic
+          is rarely flat across 24 hours, and a design that holds up fine at the
+          daily average can fail entirely during a predictable few-hour peak
+          window if that peak was never explicitly estimated and designed for.
+        </div>
       </div>
 
       <hr class="ms-divider" />
@@ -910,11 +1113,13 @@
                 retried freely by any intermediary without asking the
                 application; PUT/DELETE are idempotent by contract, so a client
                 can retry them blindly after a timeout; POST is neither, which
-                is exactly why it needs the idempotency-key pattern (§2) when
-                retried. Status codes carry machine-readable semantics (404 vs
-                403 vs 500 mean structurally different things to a generic HTTP
-                client, cache, or proxy) without either party needing to parse
-                the response body to know how to react.
+                is exactly why it needs the idempotency-key pattern (<a
+                  href="#t-api"
+                  >§2</a
+                >) when retried. Status codes carry machine-readable semantics
+                (404 vs 403 vs 500 mean structurally different things to a
+                generic HTTP client, cache, or proxy) without either party
+                needing to parse the response body to know how to react.
               </p>
             </div>
           </div>
@@ -1047,8 +1252,8 @@
                 scalar or an object whose sub-fields trigger further resolver
                 calls. Naively, resolving a list field followed by a per-item
                 nested field re-invokes the child resolver once per parent item
-                — the N+1 pattern (§14) — which is why production GraphQL
-                servers almost universally use a
+                — the N+1 pattern (<a href="#t-perf">§14</a>) — which is why
+                production GraphQL servers almost universally use a
                 <strong>DataLoader</strong>-style batching layer: it collects
                 all resolver calls requested within one tick of the event loop,
                 deduplicates identical keys, and issues one batched query to the
@@ -1266,9 +1471,10 @@
                 fundamentally different because it usually requires reading
                 current state (does this coupon still have uses remaining, is
                 this seat still free) — which means it's subject to the exact
-                same race conditions covered in §6/§9 unless the actual mutation
-                is validated atomically at the database layer (a CHECK
-                constraint, a conditional UPDATE), not just
+                same race conditions covered in
+                <a href="#t-concurrency">§6</a>/<a href="#t-txn">§9</a> unless
+                the actual mutation is validated atomically at the database
+                layer (a CHECK constraint, a conditional UPDATE), not just
                 checked-then-acted-on in application code.
               </p>
             </div>
@@ -1411,6 +1617,39 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Idempotency key check-and-store, atomic via a unique
+                constraint</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>@Transactional
+public PaymentResult charge(String idempotencyKey, ChargeRequest req) {
+    // Unique constraint on idempotency_key does the real work here —
+    // this insert either succeeds once, or fails for every retry.
+    int inserted = jdbc.update(
+        "INSERT INTO idempotency_keys (key, status) " +
+        "VALUES (?, 'IN_PROGRESS') ON CONFLICT (key) DO NOTHING",
+        idempotencyKey);
+
+    if (inserted == 0) {
+        // Someone already claimed this key — return their result,
+        // don't re-run the charge.
+        return jdbc.queryForObject(
+            "SELECT result FROM idempotency_keys WHERE key = ?",
+            PaymentResult.class, idempotencyKey);
+    }
+
+    PaymentResult result = paymentGateway.charge(req); // the real work
+    jdbc.update(
+        "UPDATE idempotency_keys SET status='DONE', result=? WHERE key=?",
+        result, idempotencyKey);
+    return result;
+}</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -1497,14 +1736,14 @@
               <p>
                 A relational engine plans and executes joins by materializing or
                 streaming matched rows between tables using an index or a hash
-                table built in memory — the query planner (§3) decides the
-                strategy per query. A key-value or document store instead
-                requires the application (or a pre-computed denormalized copy of
-                the data) to already have everything one logical read needs
-                co-located under a single key, because the storage engine itself
-                offers no cross-key join primitive — the 'schema design' work in
-                NoSQL is really 'access-pattern design,' done upfront, versus
-                SQL's late-binding, ask-any-question-later flexibility.
+                table built in memory — the query planner (<a href="#t-db">§3</a
+                >) decides the strategy per query. A key-value or document store
+                instead requires the application (or a pre-computed denormalized
+                copy of the data) to already have everything one logical read
+                needs co-located under a single key, because the storage engine
+                itself offers no cross-key join primitive — the 'schema design'
+                work in NoSQL is really 'access-pattern design,' done upfront,
+                versus SQL's late-binding, ask-any-question-later flexibility.
               </p>
             </div>
           </div>
@@ -1604,11 +1843,11 @@
           <h3>Indexes</h3>
           <p>
             An index is a separate, sorted data structure (almost always a
-            B-tree, see §4) that lets the database find rows matching a
-            condition without scanning the whole table. Every index speeds up
-            reads on the columns it covers but slows down writes (every
-            INSERT/UPDATE/DELETE must also update every index on that table) and
-            costs storage. A <strong>composite index</strong> on
+            B-tree, see <a href="#t-dbint">§4</a>) that lets the database find
+            rows matching a condition without scanning the whole table. Every
+            index speeds up reads on the columns it covers but slows down writes
+            (every INSERT/UPDATE/DELETE must also update every index on that
+            table) and costs storage. A <strong>composite index</strong> on
             <code>(a, b)</code> can serve queries filtering on
             <code>a</code> alone or <code>a AND b</code>, but not
             <code>b</code> alone (leftmost-prefix rule) — index column order is
@@ -1632,20 +1871,20 @@
                 >⚙ How It Works Internally</span
               >
               <p>
-                A B-tree index (§4) stores index-key values in sorted leaf
-                nodes, each leaf entry pointing back to the corresponding row (a
-                heap-file pointer, or in a clustered index like InnoDB's primary
-                key, the row data itself lives directly in the leaf). A
-                composite index on (a, b) physically sorts entries first by a,
-                then by b within each a-group — which is exactly why it can
-                serve a WHERE a = ? AND b = ? or WHERE a = ? query (both are
-                contiguous ranges within the sorted structure) but not a WHERE b
-                = ? query alone (values of b are scattered non-contiguously
-                across the whole structure, since sorting is a-first). Every
-                INSERT/UPDATE/DELETE on an indexed column requires the engine to
-                also locate and update the corresponding position in every
-                affected index's B-tree, which is the concrete mechanism behind
-                'more indexes slow down writes.'
+                A B-tree index (<a href="#t-dbint">§4</a>) stores index-key
+                values in sorted leaf nodes, each leaf entry pointing back to
+                the corresponding row (a heap-file pointer, or in a clustered
+                index like InnoDB's primary key, the row data itself lives
+                directly in the leaf). A composite index on (a, b) physically
+                sorts entries first by a, then by b within each a-group — which
+                is exactly why it can serve a WHERE a = ? AND b = ? or WHERE a =
+                ? query (both are contiguous ranges within the sorted structure)
+                but not a WHERE b = ? query alone (values of b are scattered
+                non-contiguously across the whole structure, since sorting is
+                a-first). Every INSERT/UPDATE/DELETE on an indexed column
+                requires the engine to also locate and update the corresponding
+                position in every affected index's B-tree, which is the concrete
+                mechanism behind 'more indexes slow down writes.'
               </p>
             </div>
           </div>
@@ -1763,12 +2002,13 @@
           <h3>Transactions</h3>
           <p>
             A database transaction groups multiple operations so they succeed or
-            fail as one unit (ACID — detailed in §9). The core use case: "move
-            $100 from account A to account B" must never leave the system in a
-            state where money left A but never arrived at B. Keep transactions
-            short — a long-running transaction holds locks (or, in MVCC systems,
-            prevents old row versions from being vacuumed) and increases
-            contention with every other transaction touching the same rows.
+            fail as one unit (ACID — detailed in <a href="#t-txn">§9</a>). The
+            core use case: "move $100 from account A to account B" must never
+            leave the system in a state where money left A but never arrived at
+            B. Keep transactions short — a long-running transaction holds locks
+            (or, in MVCC systems, prevents old row versions from being vacuumed)
+            and increases contention with every other transaction touching the
+            same rows.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -1790,12 +2030,13 @@
                 A transaction begins by (implicitly or explicitly) opening a
                 scope in which all subsequent writes are buffered as uncommitted
                 changes — visible only within that transaction (per its
-                isolation level) — recorded in the WAL (§4) as it goes. COMMIT
-                makes the WAL record durable and marks the transaction visible
-                to others; ROLLBACK (explicit, or implicit on error/crash)
-                discards the buffered changes entirely, as if they never
-                happened, which is possible precisely because nothing was
-                applied to the durable, externally-visible state until commit.
+                isolation level) — recorded in the WAL (<a href="#t-dbint">§4</a
+                >) as it goes. COMMIT makes the WAL record durable and marks the
+                transaction visible to others; ROLLBACK (explicit, or implicit
+                on error/crash) discards the buffered changes entirely, as if
+                they never happened, which is possible precisely because nothing
+                was applied to the durable, externally-visible state until
+                commit.
               </p>
             </div>
           </div>
@@ -1853,20 +2094,20 @@
               >
               <p>
                 Postgres implements Read Committed and Repeatable Read via MVCC
-                (§4): each statement (Read Committed) or each transaction
-                (Repeatable Read) is given a snapshot — a definition of exactly
-                which committed row-versions it's allowed to see, based on which
-                transactions had committed at snapshot-taking time. A row
-                updated by another, later-committing transaction simply isn't
-                visible in your snapshot, so you never see a torn/partial write;
-                you either see the whole old version or (if your snapshot was
-                taken after their commit) the whole new version. Serializable
-                isolation adds runtime tracking of the actual read/write
-                dependencies between concurrent transactions and aborts one with
-                a serialization-failure error if it detects a cycle that
-                couldn't have occurred in any true one-at-a-time ordering — this
-                is why Serializable transactions must be written to retry on
-                that specific error class.
+                (<a href="#t-dbint">§4</a>): each statement (Read Committed) or
+                each transaction (Repeatable Read) is given a snapshot — a
+                definition of exactly which committed row-versions it's allowed
+                to see, based on which transactions had committed at
+                snapshot-taking time. A row updated by another, later-committing
+                transaction simply isn't visible in your snapshot, so you never
+                see a torn/partial write; you either see the whole old version
+                or (if your snapshot was taken after their commit) the whole new
+                version. Serializable isolation adds runtime tracking of the
+                actual read/write dependencies between concurrent transactions
+                and aborts one with a serialization-failure error if it detects
+                a cycle that couldn't have occurred in any true one-at-a-time
+                ordering — this is why Serializable transactions must be written
+                to retry on that specific error class.
               </p>
             </div>
           </div>
@@ -1937,15 +2178,16 @@
               >
               <p>
                 Streaming replication in Postgres/MySQL works by shipping the
-                primary's WAL (§4) records to replicas as they're generated;
-                each replica replays the same log entries the primary itself
-                used for crash recovery, which is what guarantees the replica
-                ends up in bit-for-bit the same state. Synchronous replication
-                blocks the primary's commit acknowledgment until at least one
-                replica confirms it has received (and often fsynced) that WAL
-                segment — the primary literally will not tell the client
-                'committed' until that confirmation arrives, which is the exact
-                mechanism that bounds data loss on primary failure to zero.
+                primary's WAL (<a href="#t-dbint">§4</a>) records to replicas as
+                they're generated; each replica replays the same log entries the
+                primary itself used for crash recovery, which is what guarantees
+                the replica ends up in bit-for-bit the same state. Synchronous
+                replication blocks the primary's commit acknowledgment until at
+                least one replica confirms it has received (and often fsynced)
+                that WAL segment — the primary literally will not tell the
+                client 'committed' until that confirmation arrives, which is the
+                exact mechanism that bounds data loss on primary failure to
+                zero.
               </p>
             </div>
           </div>
@@ -2123,6 +2365,213 @@
             </div>
           </div>
 
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+              <rect
+                x="220"
+                y="16"
+                width="200"
+                height="42"
+                rx="8"
+                fill="var(--indigo)"
+              />
+              <text
+                x="320"
+                y="42"
+                text-anchor="middle"
+                class="diagram-svg-title"
+              >
+                30 | 60 | 90
+              </text>
+
+              <line
+                x1="270"
+                y1="58"
+                x2="90"
+                y2="118"
+                stroke="var(--border-3)"
+                stroke-width="2"
+              />
+              <line
+                x1="300"
+                y1="58"
+                x2="250"
+                y2="118"
+                stroke="var(--border-3)"
+                stroke-width="2"
+              />
+              <line
+                x1="340"
+                y1="58"
+                x2="390"
+                y2="118"
+                stroke="var(--border-3)"
+                stroke-width="2"
+              />
+              <line
+                x1="370"
+                y1="58"
+                x2="550"
+                y2="118"
+                stroke="var(--border-3)"
+                stroke-width="2"
+              />
+
+              <rect
+                x="16"
+                y="118"
+                width="148"
+                height="40"
+                rx="7"
+                fill="var(--surface)"
+                stroke="var(--indigo)"
+                stroke-width="1.5"
+              />
+              <text
+                x="90"
+                y="143"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                5, 10, 18
+              </text>
+
+              <rect
+                x="176"
+                y="118"
+                width="148"
+                height="40"
+                rx="7"
+                fill="var(--surface)"
+                stroke="var(--indigo)"
+                stroke-width="1.5"
+              />
+              <text
+                x="250"
+                y="143"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                35, 40, 55
+              </text>
+
+              <rect
+                x="336"
+                y="118"
+                width="148"
+                height="40"
+                rx="7"
+                fill="var(--surface)"
+                stroke="var(--indigo)"
+                stroke-width="1.5"
+              />
+              <text
+                x="410"
+                y="143"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                65, 70, 88
+              </text>
+
+              <rect
+                x="476"
+                y="118"
+                width="148"
+                height="40"
+                rx="7"
+                fill="var(--surface)"
+                stroke="var(--indigo)"
+                stroke-width="1.5"
+              />
+              <text
+                x="550"
+                y="143"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                95, 100, 110
+              </text>
+
+              <line
+                x1="164"
+                y1="178"
+                x2="176"
+                y2="178"
+                stroke="var(--teal)"
+                stroke-width="2"
+                stroke-dasharray="4 3"
+                marker-end="url(#arrow1)"
+              />
+              <line
+                x1="324"
+                y1="178"
+                x2="336"
+                y2="178"
+                stroke="var(--teal)"
+                stroke-width="2"
+                stroke-dasharray="4 3"
+                marker-end="url(#arrow1)"
+              />
+              <line
+                x1="484"
+                y1="178"
+                x2="476"
+                y2="178"
+                stroke="var(--teal)"
+                stroke-width="2"
+                stroke-dasharray="4 3"
+                marker-end="url(#arrow1)"
+              />
+              <line x1="90" y1="178" x2="90" y2="178" stroke="transparent" />
+              <path
+                d="M 90 158 L 90 178 L 550 178 L 550 158"
+                fill="none"
+                stroke="var(--teal)"
+                stroke-width="1.5"
+                stroke-dasharray="4 3"
+              />
+
+              <defs>
+                <marker
+                  id="arrow1"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6"
+                  refY="3"
+                  orient="auto"
+                >
+                  <path d="M0,0 L6,3 L0,6 Z" fill="var(--teal)" />
+                </marker>
+              </defs>
+
+              <text
+                x="320"
+                y="210"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                Root: one page, high fanout — a lookup for key 72 compares
+                against 30/60/90, walks to the 3rd child, done in 2 page reads
+              </text>
+              <text
+                x="320"
+                y="228"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                Dashed line: leaf nodes linked left-to-right, so a range scan
+                never has to walk back up to the root
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              B-tree lookup for key 72: root compares against 30/60/90 → walks
+              into the 3rd child → found. Two page reads total, regardless of
+              whether the table has a thousand rows or a billion — that's the
+              entire point of high fanout.
+            </div>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -2264,13 +2713,14 @@
                 returning 'committed' — this is comparatively cheap because it's
                 a small, sequential append, versus flushing potentially large,
                 randomly-located data pages. The actual data pages in the buffer
-                pool (§4) are updated in memory and written back to their real
-                on-disk location <em>lazily</em>, on the database's own schedule
-                (a background checkpoint process) — if a crash happens before
-                that lazy write completes, recovery replays the WAL from the
-                last checkpoint forward, reapplying every logged change to
-                reconstruct exactly the state that was committed, even though
-                the actual data file was never durably updated in time.
+                pool (<a href="#t-dbint">§4</a>) are updated in memory and
+                written back to their real on-disk location <em>lazily</em>, on
+                the database's own schedule (a background checkpoint process) —
+                if a crash happens before that lazy write completes, recovery
+                replays the WAL from the last checkpoint forward, reapplying
+                every logged change to reconstruct exactly the state that was
+                committed, even though the actual data file was never durably
+                updated in time.
               </p>
             </div>
           </div>
@@ -2491,6 +2941,35 @@
                 detection-and-retry as the primary strategy.
               </p>
             </div>
+          </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Consistent lock ordering — prevents the classic transfer
+                deadlock</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// UNSAFE if two transfers run concurrently in opposite directions:
+// transfer(A, B) locks A then B; transfer(B, A) locks B then A —
+// classic deadlock if both acquire their first lock simultaneously.
+
+@Transactional
+public void transfer(Account from, Account to, BigDecimal amount) {
+    // Always lock in a fixed, deterministic order — e.g. by account ID —
+    // regardless of which account is logically "from" or "to".
+    Account first  = from.getId() &lt; to.getId() ? from : to;
+    Account second = from.getId() &lt; to.getId() ? to   : from;
+
+    lockRepository.lockForUpdate(first.getId());
+    lockRepository.lockForUpdate(second.getId());
+
+    from.debit(amount);
+    to.credit(amount);
+}
+// Now every concurrent transfer acquires locks in the same global
+// order, which makes a wait-for cycle structurally impossible.</code></pre>
           </div>
 
           <div class="ms-callout amber">
@@ -2864,8 +3343,9 @@
                 write and the cache invalidation, leaving stale data
                 indefinitely (until TTL, if any). Event-driven invalidation
                 decouples this by having a downstream consumer (subscribed to a
-                CDC stream tailing the DB's own WAL, §4/§7) issue the
-                invalidation — this guarantees every DB write eventually
+                CDC stream tailing the DB's own WAL,
+                <a href="#t-dbint">§4</a>/<a href="#t-messaging">§7</a>) issue
+                the invalidation — this guarantees every DB write eventually
                 triggers an invalidation, since it's derived directly from the
                 DB's committed log, not from application code remembering to
                 call an extra function.
@@ -3307,8 +3787,8 @@
             exclusive access, which helps read-heavy workloads. Locks introduce
             two real costs: <strong>contention</strong> (threads waiting for a
             lock is wasted time — worse under high concurrency) and
-            <strong>deadlock risk</strong> (see §4) when multiple locks are
-            acquired in inconsistent order.
+            <strong>deadlock risk</strong> (see <a href="#t-dbint">§4</a>) when
+            multiple locks are acquired in inconsistent order.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -3327,18 +3807,19 @@
               >
               <p>
                 Most modern lock implementations are built on a hardware
-                compare-and-swap instruction (§6) to implement the fast,
-                uncontended path (acquiring a free lock is just one atomic CAS
-                from 0 to 1), falling back to the OS kernel only when contended
-                — Linux's futex ('fast userspace mutex') lets a thread that
-                fails to acquire the lock via CAS ask the kernel to put it to
-                sleep on that specific memory address, and lets the releasing
-                thread wake exactly the sleeping threads waiting on it, rather
-                than spinning and burning CPU while waiting. This two-tier
-                design (fast atomic path, slow kernel-sleep path only under
-                contention) is why uncontended locking in modern runtimes is
-                extremely cheap, while heavily contended locks show up as real,
-                measurable overhead from kernel-level context switches.
+                compare-and-swap instruction (<a href="#t-concurrency">§6</a>)
+                to implement the fast, uncontended path (acquiring a free lock
+                is just one atomic CAS from 0 to 1), falling back to the OS
+                kernel only when contended — Linux's futex ('fast userspace
+                mutex') lets a thread that fails to acquire the lock via CAS ask
+                the kernel to put it to sleep on that specific memory address,
+                and lets the releasing thread wake exactly the sleeping threads
+                waiting on it, rather than spinning and burning CPU while
+                waiting. This two-tier design (fast atomic path, slow
+                kernel-sleep path only under contention) is why uncontended
+                locking in modern runtimes is extremely cheap, while heavily
+                contended locks show up as real, measurable overhead from
+                kernel-level context switches.
               </p>
             </div>
           </div>
@@ -3439,24 +3920,27 @@
         <div class="kw-block" id="kw-deadlocks-concurrency">
           <h3>Deadlocks (application-level)</h3>
           <p>
-            Beyond the database context (§4), application-level deadlocks happen
-            the same way: thread A holds lock 1 and wants lock 2; thread B holds
-            lock 2 and wants lock 1 — both wait forever. The classic prevention
-            strategies are <strong>consistent lock ordering</strong> (always
-            acquire locks in the same global order),
-            <strong>lock timeouts</strong> (give up and retry/fail instead of
-            waiting indefinitely), and avoiding nested locks altogether where
-            possible (favor immutable data or single-lock designs).
+            Beyond the database context (<a href="#t-dbint">§4</a>),
+            application-level deadlocks happen the same way: thread A holds lock
+            1 and wants lock 2; thread B holds lock 2 and wants lock 1 — both
+            wait forever. The classic prevention strategies are
+            <strong>consistent lock ordering</strong> (always acquire locks in
+            the same global order), <strong>lock timeouts</strong> (give up and
+            retry/fail instead of waiting indefinitely), and avoiding nested
+            locks altogether where possible (favor immutable data or single-lock
+            designs).
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
               <span class="deep-dive-label fp">⚛ First Principles</span>
               <p>
-                The same structural risk as database deadlocks (§4) exists
-                whenever any two locks can be acquired by different threads in
-                different orders — the risk is inherent to fine-grained locking
-                itself, independent of whether the locks guard in-memory objects
-                or database rows.
+                The same structural risk as database deadlocks (<a
+                  href="#t-dbint"
+                  >§4</a
+                >) exists whenever any two locks can be acquired by different
+                threads in different orders — the risk is inherent to
+                fine-grained locking itself, independent of whether the locks
+                guard in-memory objects or database rows.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -3569,9 +4053,9 @@
                 >Separate thread pools per downstream dependency</span
               >
               <div class="kw-example-body">
-                The bulkhead pattern (§10) — a slow downstream's dedicated pool
-                fills up and fails fast, instead of starving the shared pool
-                every other endpoint depends on.
+                The bulkhead pattern (<a href="#t-scale">§10</a>) — a slow
+                downstream's dedicated pool fills up and fails fast, instead of
+                starving the shared pool every other endpoint depends on.
               </div>
             </div>
           </div>
@@ -4114,15 +4598,16 @@
         <div class="kw-block" id="kw-replication-ds">
           <h3>Replication</h3>
           <p>
-            (Extends §3's DB-specific version.) At the distributed-systems
-            level, replication is about which node accepts writes.
-            <strong>Single-leader replication</strong>: one node accepts all
-            writes, replicates to followers — simple, avoids write conflicts,
-            but the leader is a bottleneck and a single point of failure until a
-            new leader is elected. <strong>Multi-leader</strong>: multiple nodes
-            accept writes (e.g. one per datacenter) — better write availability
-            across regions, but now you must handle write conflicts when the
-            same data is modified in two places concurrently.
+            (Extends <a href="#t-db">§3</a>'s DB-specific version.) At the
+            distributed-systems level, replication is about which node accepts
+            writes. <strong>Single-leader replication</strong>: one node accepts
+            all writes, replicates to followers — simple, avoids write
+            conflicts, but the leader is a bottleneck and a single point of
+            failure until a new leader is elected.
+            <strong>Multi-leader</strong>: multiple nodes accept writes (e.g.
+            one per datacenter) — better write availability across regions, but
+            now you must handle write conflicts when the same data is modified
+            in two places concurrently.
             <strong>Leaderless</strong> (Dynamo-style): any replica can accept a
             write; the client or coordinator reconciles using quorums (below)
             and version vectors.
@@ -4184,12 +4669,13 @@
         <div class="kw-block" id="kw-sharding-ds">
           <h3>Sharding</h3>
           <p>
-            (Extends §3's DB-specific version.) At the systems level, sharding
-            also has to solve <strong>rebalancing</strong>: as data grows or a
-            new shard is added, you need to move data between shards without
-            downtime. Naive modulo-based sharding (<code>hash(key) % N</code>)
-            is a trap here — adding a shard changes N and remaps almost every
-            key, forcing a massive data migration. This is exactly the problem
+            (Extends <a href="#t-db">§3</a>'s DB-specific version.) At the
+            systems level, sharding also has to solve
+            <strong>rebalancing</strong>: as data grows or a new shard is added,
+            you need to move data between shards without downtime. Naive
+            modulo-based sharding (<code>hash(key) % N</code>) is a trap here —
+            adding a shard changes N and remaps almost every key, forcing a
+            massive data migration. This is exactly the problem
             <strong>consistent hashing</strong> solves: adding/removing a node
             only remaps the keys that were assigned to the neighboring range on
             the hash ring, not the whole keyspace.
@@ -4225,6 +4711,72 @@
                 since a single hash point per node can otherwise create uneven
                 arc sizes by chance.
               </p>
+            </div>
+          </div>
+
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+              <circle
+                cx="320"
+                cy="165"
+                r="130"
+                fill="none"
+                stroke="var(--border-2)"
+                stroke-width="2"
+                stroke-dasharray="3 4"
+              />
+
+              <circle cx="364" cy="43" r="12" fill="var(--indigo)" />
+              <text x="382" y="39" class="diagram-svg-label">Node A</text>
+
+              <circle cx="442" cy="209" r="12" fill="var(--indigo)" />
+              <text x="460" y="213" class="diagram-svg-label">Node B</text>
+
+              <circle cx="276" cy="287" r="12" fill="var(--indigo)" />
+              <text x="206" y="309" class="diagram-svg-label">Node C</text>
+
+              <circle cx="198" cy="121" r="12" fill="var(--indigo)" />
+              <text x="120" y="115" class="diagram-svg-label">Node D</text>
+
+              <circle cx="276" cy="43" r="6" fill="var(--coral)" />
+              <circle cx="433" cy="100" r="6" fill="var(--coral)" />
+              <circle cx="202" cy="220" r="6" fill="var(--coral)" />
+
+              <circle cx="293" cy="38" r="12" fill="var(--sage)" />
+              <text
+                x="287"
+                y="18"
+                class="diagram-svg-label"
+                style="fill: var(--sage-dk); font-weight: 700"
+              >
+                New Node E
+              </text>
+
+              <text
+                x="320"
+                y="161"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                hash ring
+              </text>
+              <text
+                x="320"
+                y="177"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                (0 .. 2³²-1)
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              Each key is owned by the first node found walking clockwise.
+              Inserting <strong>Node E</strong> only steals the small arc of
+              keys between it and Node A (the red key adjacent to it) — every
+              other node's owned range, and every other key's assignment, is
+              completely untouched. Contrast this with
+              <code>hash(key) mod N</code>, where changing N remaps nearly
+              everything at once.
             </div>
           </div>
 
@@ -4375,6 +4927,172 @@
             </div>
           </div>
 
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+              <circle
+                cx="110"
+                cy="150"
+                r="62"
+                fill="var(--surface)"
+                stroke="var(--text-3)"
+                stroke-width="2"
+              />
+              <text
+                x="110"
+                y="145"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700"
+              >
+                Follower
+              </text>
+              <text
+                x="110"
+                y="163"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                waits for leader
+              </text>
+
+              <circle
+                cx="320"
+                cy="150"
+                r="62"
+                fill="var(--amber-lt)"
+                stroke="var(--amber)"
+                stroke-width="2"
+              />
+              <text
+                x="320"
+                y="145"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700; fill: var(--amber-dk)"
+              >
+                Candidate
+              </text>
+              <text
+                x="320"
+                y="163"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--amber-dk)"
+              >
+                requests votes
+              </text>
+
+              <circle
+                cx="530"
+                cy="150"
+                r="62"
+                fill="var(--teal-lt)"
+                stroke="var(--teal)"
+                stroke-width="2"
+              />
+              <text
+                x="530"
+                y="145"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700; fill: var(--teal-dk)"
+              >
+                Leader
+              </text>
+              <text
+                x="530"
+                y="163"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--teal-dk)"
+              >
+                replicates log
+              </text>
+
+              <defs>
+                <marker
+                  id="arrowRaft"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--text-3)" />
+                </marker>
+              </defs>
+
+              <path
+                d="M 172 138 C 220 118, 260 118, 258 138"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowRaft)"
+              />
+              <text
+                x="215"
+                y="105"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                election timeout (randomized) fires
+              </text>
+
+              <path
+                d="M 382 138 C 430 118, 470 118, 468 138"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowRaft)"
+              />
+              <text
+                x="425"
+                y="105"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                wins majority of votes
+              </text>
+
+              <path
+                d="M 530 212 C 530 250, 200 260, 120 212"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowRaft)"
+              />
+              <text
+                x="320"
+                y="272"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                leader crashes / partitioned — followers time out again
+              </text>
+
+              <path
+                d="M 320 212 C 300 240, 180 232, 130 190"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowRaft)"
+              />
+              <text
+                x="220"
+                y="245"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                splits vote / sees higher term → reverts
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              Every node starts as a Follower. Randomized timeouts (not a fixed
+              value) are what prevent every node from becoming a Candidate at
+              the exact same instant and splitting the vote indefinitely.
+            </div>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -4494,10 +5212,12 @@
               <p>
                 Building leader election, distributed locking, or configuration
                 watching correctly from scratch on every project would mean
-                every team re-solving the same consensus-hard problems (§8) with
-                a high risk of subtle bugs — coordination services centralize
-                that hard, general-purpose logic once, behind a simpler,
-                purpose-built API.
+                every team re-solving the same consensus-hard problems (<a
+                  href="#t-distsys"
+                  >§8</a
+                >) with a high risk of subtle bugs — coordination services
+                centralize that hard, general-purpose logic once, behind a
+                simpler, purpose-built API.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -4576,17 +5296,142 @@
               >
               <p>
                 A CP system implements this choice concretely by requiring a
-                quorum (§8) for every operation — if a partition leaves a node
-                in the minority side, it structurally cannot assemble a quorum
-                and therefore must refuse (return an error or simply not
-                respond) rather than serve a potentially-stale or conflicting
-                answer. An AP system instead lets a node in the minority
-                partition keep serving reads and writes from its local state
-                alone, accepting divergence, and relies on a reconciliation
-                mechanism (vector clocks, last-write-wins, application-level
-                merge logic) once the partition heals to bring the two sides
-                back into agreement.
+                quorum (<a href="#t-distsys">§8</a>) for every operation — if a
+                partition leaves a node in the minority side, it structurally
+                cannot assemble a quorum and therefore must refuse (return an
+                error or simply not respond) rather than serve a
+                potentially-stale or conflicting answer. An AP system instead
+                lets a node in the minority partition keep serving reads and
+                writes from its local state alone, accepting divergence, and
+                relies on a reconciliation mechanism (vector clocks,
+                last-write-wins, application-level merge logic) once the
+                partition heals to bring the two sides back into agreement.
               </p>
+            </div>
+          </div>
+
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+              <polygon
+                points="320,30 100,290 540,290"
+                fill="none"
+                stroke="var(--border-2)"
+                stroke-width="2"
+              />
+
+              <circle cx="320" cy="30" r="26" fill="var(--indigo)" />
+              <text
+                x="320"
+                y="36"
+                text-anchor="middle"
+                class="diagram-svg-title"
+              >
+                C
+              </text>
+              <text
+                x="320"
+                y="-2"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700"
+              ></text>
+
+              <circle cx="100" cy="290" r="26" fill="var(--teal)" />
+              <text
+                x="100"
+                y="296"
+                text-anchor="middle"
+                class="diagram-svg-title"
+              >
+                A
+              </text>
+
+              <circle cx="540" cy="290" r="26" fill="var(--amber)" />
+              <text
+                x="540"
+                y="296"
+                text-anchor="middle"
+                class="diagram-svg-title"
+              >
+                P
+              </text>
+
+              <text
+                x="320"
+                y="10"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                Consistency
+              </text>
+              <text
+                x="80"
+                y="330"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                Availability
+              </text>
+              <text
+                x="560"
+                y="330"
+                text-anchor="middle"
+                class="diagram-svg-label"
+              >
+                Partition Tolerance
+              </text>
+
+              <text
+                x="185"
+                y="150"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                transform="rotate(-58 185 150)"
+              >
+                CP: refuse rather than risk inconsistency
+              </text>
+              <text
+                x="180"
+                y="290"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                CA: only possible with zero partitions
+              </text>
+              <text
+                x="450"
+                y="150"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                transform="rotate(58 450 150)"
+              >
+                AP: serve stale data, stay up
+              </text>
+
+              <text
+                x="320"
+                y="205"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--coral)"
+              >
+                real networks partition —
+              </text>
+              <text
+                x="320"
+                y="222"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--coral)"
+              >
+                so CA is a theoretical corner, not a real choice
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              You always get Partition Tolerance whether you want it or not —
+              networks partition regardless of your preference. The actual
+              engineering choice on this triangle is only ever between the C
+              edge and the A edge.
             </div>
           </div>
 
@@ -4646,10 +5491,11 @@
             respecting all constraints/invariants (this "C" is really an
             application-defined property, enforced by the DB's constraints).
             <strong>Isolation</strong>: concurrent transactions don't interfere
-            with each other's intermediate state (levels detailed in §3).
-            <strong>Durability</strong>: once committed, a transaction survives
-            a crash (mechanism detailed in §4's WAL). ACID is the contract a
-            single database gives you "for free" — the moment you span multiple
+            with each other's intermediate state (levels detailed in
+            <a href="#t-db">§3</a>). <strong>Durability</strong>: once
+            committed, a transaction survives a crash (mechanism detailed in
+            <a href="#t-dbint">§4</a>'s WAL). ACID is the contract a single
+            database gives you "for free" — the moment you span multiple
             databases or services, you have to rebuild these guarantees
             yourself.
           </p>
@@ -4672,14 +5518,16 @@
               >
               <p>
                 In practice, atomicity and durability are both implemented via
-                the WAL (§4): nothing is considered to have happened until its
-                log record is durably committed, and everything logged
-                eventually gets applied — a crash mid-transaction simply means
-                the commit record was never written, so on recovery that
-                transaction's effects (already-applied or not) are treated as if
-                they never occurred. Isolation is implemented via MVCC or
-                locking (§3/§4) to prevent concurrent transactions from
-                observing each other's uncommitted intermediate state.
+                the WAL (<a href="#t-dbint">§4</a>): nothing is considered to
+                have happened until its log record is durably committed, and
+                everything logged eventually gets applied — a crash
+                mid-transaction simply means the commit record was never
+                written, so on recovery that transaction's effects
+                (already-applied or not) are treated as if they never occurred.
+                Isolation is implemented via MVCC or locking (<a href="#t-db"
+                  >§3</a
+                >/<a href="#t-dbint">§4</a>) to prevent concurrent transactions
+                from observing each other's uncommitted intermediate state.
                 Consistency is the odd one out — it's not a mechanism the
                 database implements, it's a property (your defined constraints,
                 foreign keys, application invariants) that atomicity + isolation
@@ -4759,6 +5607,38 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span>Optimistic locking with JPA's @Version</span>
+              <span>java</span>
+            </div>
+            <pre><code>@Entity
+public class Order {
+    @Id
+    private Long id;
+
+    @Version               // JPA bumps this automatically on every UPDATE
+    private Long version;  // and adds "AND version = ?" to the WHERE clause
+
+    private OrderStatus status;
+    // ...
+}
+
+// Two admins load the same order (version = 5) concurrently.
+// Admin A saves first -&gt; UPDATE ... WHERE id=? AND version=5 succeeds,
+//                          row's version becomes 6.
+// Admin B saves second -&gt; UPDATE ... WHERE id=? AND version=5 matches
+//                          ZERO rows (version is now 6) -&gt;
+//                          JPA throws OptimisticLockException.
+try {
+    orderRepository.save(order);
+} catch (OptimisticLockException e) {
+    // Someone else won the race — reload and let the caller retry,
+    // rather than silently overwriting their change.
+    throw new ConflictException("Order was modified concurrently");
+}</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -4786,16 +5666,16 @@
         <div class="kw-block" id="kw-eventual-consistency">
           <h3>Eventual Consistency</h3>
           <p>
-            (Extends §8.) In practice, eventual consistency means the
-            application has to be explicitly designed to tolerate a window where
-            different parts of the system disagree — e.g. a "like count" that's
-            slightly off for a few seconds, or a search index that hasn't caught
-            up with the latest database write yet. The engineering discipline
-            here is identifying which data genuinely needs strong consistency
-            (money, inventory) versus which can tolerate eventual consistency
-            (view counts, recommendation feeds) — treating everything as needing
-            strong consistency is the most common over-engineering mistake in
-            this space.
+            (Extends <a href="#t-distsys">§8</a>.) In practice, eventual
+            consistency means the application has to be explicitly designed to
+            tolerate a window where different parts of the system disagree —
+            e.g. a "like count" that's slightly off for a few seconds, or a
+            search index that hasn't caught up with the latest database write
+            yet. The engineering discipline here is identifying which data
+            genuinely needs strong consistency (money, inventory) versus which
+            can tolerate eventual consistency (view counts, recommendation
+            feeds) — treating everything as needing strong consistency is the
+            most common over-engineering mistake in this space.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -4971,17 +5851,45 @@
                 transaction — both succeed or both roll back together, which is
                 a guarantee the database gives for free. A separate process,
                 commonly a CDC tool like Debezium tailing the database's own WAL
-                (§4), detects new outbox rows the instant they're durably
-                committed and publishes them to the message broker, then marks
-                them as published (or the WAL-tailing approach means Debezium
-                never needs to poll/mark anything — it just reads new WAL
-                entries as they appear). Because this publishing step is
-                decoupled and independently retriable, a broker outage doesn't
-                block or fail the original business transaction at all — the
-                event simply waits in the outbox table until the publisher
-                catches up.
+                (<a href="#t-dbint">§4</a>), detects new outbox rows the instant
+                they're durably committed and publishes them to the message
+                broker, then marks them as published (or the WAL-tailing
+                approach means Debezium never needs to poll/mark anything — it
+                just reads new WAL entries as they appear). Because this
+                publishing step is decoupled and independently retriable, a
+                broker outage doesn't block or fail the original business
+                transaction at all — the event simply waits in the outbox table
+                until the publisher catches up.
               </p>
             </div>
+          </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Transactional outbox — write the event in the same local
+                transaction</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>@Transactional
+public Order createOrder(OrderRequest req) {
+    Order order = orderRepository.save(new Order(req));
+
+    // Same local transaction as the order insert above — either both
+    // commit, or neither does. No distributed transaction needed.
+    outboxRepository.save(new OutboxEvent(
+        "OrderCreated",
+        objectMapper.writeValueAsString(order.toEvent())
+    ));
+
+    return order;
+    // A separate process (e.g. Debezium tailing this table's WAL, or a
+    // polling publisher) picks up new outbox rows and publishes them
+    // to Kafka *after* this transaction durably commits — the publish
+    // step can fail and retry independently without risking the order
+    // itself ever being inconsistent with whether its event was sent.
+}</code></pre>
           </div>
 
           <div class="kw-examples">
@@ -5018,7 +5926,8 @@
             waiting for a response, but the server may have actually completed
             the operation — the client cannot distinguish "never received" from
             "processed but response was lost," which is exactly why idempotency
-            (§2) is a load-bearing concept, not a nice-to-have.
+            (<a href="#t-api">§2</a>) is a load-bearing concept, not a
+            nice-to-have.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -5082,13 +5991,13 @@
         <div class="kw-block" id="kw-idempotency-txn">
           <h3>Idempotency (as a failure-handling tool)</h3>
           <p>
-            (Extends §2.) In the context of failures specifically, idempotency
-            is the property that turns "an ambiguous partial failure" into "a
-            safe thing to just retry." Every retry mechanism anywhere in a
-            distributed system — HTTP client retries, message queue redelivery,
-            saga compensation retries — depends on the operation being
-            idempotent, or you risk turning a transient failure into a
-            duplicate-side-effect bug that's far worse than the original
+            (Extends <a href="#t-api">§2</a>.) In the context of failures
+            specifically, idempotency is the property that turns "an ambiguous
+            partial failure" into "a safe thing to just retry." Every retry
+            mechanism anywhere in a distributed system — HTTP client retries,
+            message queue redelivery, saga compensation retries — depends on the
+            operation being idempotent, or you risk turning a transient failure
+            into a duplicate-side-effect bug that's far worse than the original
             failure.
           </p>
           <div class="deep-dive">
@@ -5201,15 +6110,19 @@
               <p>
                 Concretely, horizontal scaling of a stateless service means each
                 request can be routed to any instance because no instance holds
-                state another instance needs — the load balancer (§1) treats
-                every instance as interchangeable. Horizontal scaling of data
-                (via sharding/partitioning, §3/§8) means each shard
-                independently handles its own subset of the data, so total
-                system capacity is the sum of each shard's individual capacity
-                rather than being bounded by any one shard — this is why
-                write-scaling specifically requires partitioning (splitting the
-                data), while read-scaling can be achieved more simply via
-                replication alone (§3).
+                state another instance needs — the load balancer (<a
+                  href="#t-http"
+                  >§1</a
+                >) treats every instance as interchangeable. Horizontal scaling
+                of data (via sharding/partitioning, <a href="#t-db">§3</a>/<a
+                  href="#t-distsys"
+                  >§8</a
+                >) means each shard independently handles its own subset of the
+                data, so total system capacity is the sum of each shard's
+                individual capacity rather than being bounded by any one shard —
+                this is why write-scaling specifically requires partitioning
+                (splitting the data), while read-scaling can be achieved more
+                simply via replication alone (<a href="#t-db">§3</a>).
               </p>
             </div>
           </div>
@@ -5312,16 +6225,18 @@
         <div class="kw-block" id="kw-replicas">
           <h3>Replicas</h3>
           <p>
-            (Cross-reference §3/§8.) In a scaling context, replicas are the unit
-            of horizontal scale for both compute (more app instances handling
-            more requests) and data (more DB read replicas handling more read
-            queries). The key discipline is
+            (Cross-reference <a href="#t-db">§3</a>/<a href="#t-distsys">§8</a
+            >.) In a scaling context, replicas are the unit of horizontal scale
+            for both compute (more app instances handling more requests) and
+            data (more DB read replicas handling more read queries). The key
+            discipline is
             <strong
               >knowing what state each replica needs and how it stays in
               sync</strong
             >
             — for stateless app replicas, nothing needs syncing; for data
-            replicas, you're back to the replication trade-offs in §3/§8.
+            replicas, you're back to the replication trade-offs in
+            <a href="#t-db">§3</a>/<a href="#t-distsys">§8</a>.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -5331,9 +6246,9 @@
                 you're trying to increase — replicating stateless compute is
                 trivial because there's nothing to keep in sync, while
                 replicating data requires an explicit synchronization mechanism
-                (§3/§8), which is why 'just add replicas' is a much bigger
-                architectural undertaking for a database than for a web server
-                fleet.
+                (<a href="#t-db">§3</a>/<a href="#t-distsys">§8</a>), which is
+                why 'just add replicas' is a much bigger architectural
+                undertaking for a database than for a web server fleet.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -5342,17 +6257,18 @@
               >
               <p>
                 A Kubernetes Deployment scaling from 3 to 20 replicas is,
-                mechanically, just the control loop (§19) noticing the desired
-                replica count changed and creating 17 new Pods from the same
-                container image/spec — since the Pods are stateless, there's no
-                coordination needed between the new Pods and the existing ones,
-                and the Service's endpoint list simply grows to include them
-                once their readiness probes pass. Scaling database read replicas
-                instead requires each new replica to first receive a full base
-                backup of the existing dataset, then catch up on the WAL stream
-                from that point forward before it's safe to serve reads — a
-                process that can take significant time for a large dataset,
-                unlike stateless scaling which is nearly instantaneous.
+                mechanically, just the control loop (<a href="#t-infra">§19</a>)
+                noticing the desired replica count changed and creating 17 new
+                Pods from the same container image/spec — since the Pods are
+                stateless, there's no coordination needed between the new Pods
+                and the existing ones, and the Service's endpoint list simply
+                grows to include them once their readiness probes pass. Scaling
+                database read replicas instead requires each new replica to
+                first receive a full base backup of the existing dataset, then
+                catch up on the WAL stream from that point forward before it's
+                safe to serve reads — a process that can take significant time
+                for a large dataset, unlike stateless scaling which is nearly
+                instantaneous.
               </p>
             </div>
           </div>
@@ -5383,13 +6299,14 @@
         <div class="kw-block" id="kw-partitioning-scale">
           <h3>Partitioning (as a scaling lever)</h3>
           <p>
-            (Cross-reference §3/§8.) Where replication scales reads,
-            partitioning is what scales <em>writes</em> — since replicas all
-            need to eventually apply the same writes, adding replicas doesn't
-            help write throughput; only splitting the data across independent
-            shards, each handling its own subset of writes, does. This is why
-            "we need to scale" almost always eventually leads to a sharding
-            conversation, not just "add more replicas."
+            (Cross-reference <a href="#t-db">§3</a>/<a href="#t-distsys">§8</a
+            >.) Where replication scales reads, partitioning is what scales
+            <em>writes</em> — since replicas all need to eventually apply the
+            same writes, adding replicas doesn't help write throughput; only
+            splitting the data across independent shards, each handling its own
+            subset of writes, does. This is why "we need to scale" almost always
+            eventually leads to a sharding conversation, not just "add more
+            replicas."
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -5409,17 +6326,17 @@
               >
               <p>
                 This is a direct consequence of how replication works
-                mechanically (§3): a replica applies the primary's WAL stream in
-                order, meaning its write throughput ceiling is inherently tied
-                to the primary's — adding replica #10 doesn't change what the
-                single primary can accept per second. Sharding instead gives
-                each shard its own independent primary (and its own WAL, its own
-                write throughput ceiling), so total write capacity genuinely
-                sums across shards — the trade-off, covered in §3, is that any
-                query needing data from multiple shards (a cross-shard join or
-                aggregate) now has to fan out and merge results at the
-                application layer, since no single shard's storage engine can
-                see across the boundary.
+                mechanically (<a href="#t-db">§3</a>): a replica applies the
+                primary's WAL stream in order, meaning its write throughput
+                ceiling is inherently tied to the primary's — adding replica #10
+                doesn't change what the single primary can accept per second.
+                Sharding instead gives each shard its own independent primary
+                (and its own WAL, its own write throughput ceiling), so total
+                write capacity genuinely sums across shards — the trade-off,
+                covered in <a href="#t-db">§3</a>, is that any query needing
+                data from multiple shards (a cross-shard join or aggregate) now
+                has to fan out and merge results at the application layer, since
+                no single shard's storage engine can see across the boundary.
               </p>
             </div>
           </div>
@@ -5450,11 +6367,11 @@
         <div class="kw-block" id="kw-loadbalancing-scale">
           <h3>Load Balancing (as a scaling lever)</h3>
           <p>
-            (Cross-reference §1.) In a scaling context, the load balancer is
-            what makes a pool of N replicas actually behave as N× the capacity
-            of one — if the distribution algorithm is bad (e.g. always routing
-            to the first healthy instance), you get uneven load and effectively
-            less than N× capacity. Combined with
+            (Cross-reference <a href="#t-http">§1</a>.) In a scaling context,
+            the load balancer is what makes a pool of N replicas actually behave
+            as N× the capacity of one — if the distribution algorithm is bad
+            (e.g. always routing to the first healthy instance), you get uneven
+            load and effectively less than N× capacity. Combined with
             <strong>auto-scaling</strong> (adding/removing instances based on a
             metric like CPU or request queue depth), this is how a fleet
             elastically matches capacity to real-time demand instead of being
@@ -5666,6 +6583,34 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span>Exponential backoff with jitter</span>
+              <span>java</span>
+            </div>
+            <pre><code>int attempt = 0;
+long baseDelayMs = 200;
+long maxDelayMs = 10_000;
+
+while (true) {
+    try {
+        return downstreamClient.call(request);
+    } catch (RetryableException e) {
+        attempt++;
+        if (attempt &gt; MAX_ATTEMPTS) throw e;
+
+        long expDelay = Math.min(maxDelayMs, baseDelayMs * (1L &lt;&lt; attempt));
+        // Full jitter: random value between 0 and expDelay, not a fixed
+        // offset around it — this is what prevents every client that
+        // failed at the same moment from retrying in lockstep.
+        long jitteredDelay = ThreadLocalRandom.current()
+                .nextLong(0, expDelay);
+
+        Thread.sleep(jitteredDelay);
+    }
+}</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -5734,6 +6679,202 @@
                 operation); if they fail, it reopens and restarts the cooldown,
                 treating the dependency as still unrecovered.
               </p>
+            </div>
+          </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span>resilience4j circuit breaker with a fallback</span>
+              <span>java</span>
+            </div>
+            <pre><code>@CircuitBreaker(name = "paymentGateway", fallbackMethod = "chargeFallback")
+public PaymentResult charge(ChargeRequest req) {
+    return paymentGatewayClient.charge(req); // real network call
+}
+
+// Invoked automatically when the breaker is OPEN, or the real call throws
+private PaymentResult chargeFallback(ChargeRequest req, Throwable t) {
+    log.warn("Payment gateway unavailable, queuing for later", t);
+    pendingChargeQueue.enqueue(req);
+    return PaymentResult.pending();
+}
+
+# application.yml
+resilience4j.circuitbreaker:
+  instances:
+    paymentGateway:
+      failure-rate-threshold: 50        # % failures to trip OPEN
+      wait-duration-in-open-state: 30s  # cooldown before HALF_OPEN
+      permitted-number-of-calls-in-half-open-state: 5
+      sliding-window-size: 20</code></pre>
+          </div>
+
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+              <circle
+                cx="150"
+                cy="80"
+                r="60"
+                fill="var(--teal-lt)"
+                stroke="var(--teal)"
+                stroke-width="2"
+              />
+              <text
+                x="150"
+                y="76"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700; fill: var(--teal-dk)"
+              >
+                Closed
+              </text>
+              <text
+                x="150"
+                y="94"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--teal-dk)"
+              >
+                calls flow normally
+              </text>
+
+              <circle
+                cx="490"
+                cy="80"
+                r="60"
+                fill="var(--coral-lt)"
+                stroke="var(--coral)"
+                stroke-width="2"
+              />
+              <text
+                x="490"
+                y="76"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700; fill: var(--coral-dk)"
+              >
+                Open
+              </text>
+              <text
+                x="490"
+                y="94"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--coral-dk)"
+              >
+                fail fast, no call made
+              </text>
+
+              <circle
+                cx="320"
+                cy="250"
+                r="60"
+                fill="var(--amber-lt)"
+                stroke="var(--amber)"
+                stroke-width="2"
+              />
+              <text
+                x="320"
+                y="246"
+                text-anchor="middle"
+                class="diagram-svg-label"
+                style="font-weight: 700; fill: var(--amber-dk)"
+              >
+                Half-Open
+              </text>
+              <text
+                x="320"
+                y="264"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--amber-dk)"
+              >
+                let a few probes through
+              </text>
+
+              <defs>
+                <marker
+                  id="arrowCB"
+                  markerWidth="9"
+                  markerHeight="9"
+                  refX="7"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--text-3)" />
+                </marker>
+              </defs>
+
+              <path
+                d="M 210 80 L 430 80"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowCB)"
+              />
+              <text
+                x="320"
+                y="70"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                failure rate crosses threshold
+              </text>
+
+              <path
+                d="M 470 136 L 360 216"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowCB)"
+              />
+              <text
+                x="450"
+                y="185"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                cooldown elapses
+              </text>
+
+              <path
+                d="M 280 216 L 180 136"
+                fill="none"
+                stroke="var(--text-3)"
+                stroke-width="1.8"
+                marker-end="url(#arrowCB)"
+              />
+              <text
+                x="185"
+                y="185"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+              >
+                test call succeeds
+              </text>
+
+              <path
+                d="M 340 192 C 400 150, 440 120, 460 100"
+                fill="none"
+                stroke="var(--coral)"
+                stroke-width="1.8"
+                stroke-dasharray="4 3"
+                marker-end="url(#arrowCB)"
+              />
+              <text
+                x="460"
+                y="150"
+                text-anchor="middle"
+                class="diagram-svg-label small"
+                style="fill: var(--coral-dk)"
+              >
+                test call fails → reopen
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              The Half-Open state exists so recovery is tested with a small,
+              controlled probe rather than either staying open forever or
+              slamming a possibly-still-broken dependency with full traffic.
             </div>
           </div>
 
@@ -5879,6 +7020,37 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span>Token bucket rate limiter (simplified, single-node)</span>
+              <span>java</span>
+            </div>
+            <pre><code>public class TokenBucket {
+    private final long capacity;
+    private final double refillPerMs;
+    private double tokens;
+    private long lastRefillTimestamp;
+
+    public synchronized boolean tryConsume() {
+        refill();
+        if (tokens &gt;= 1) {
+            tokens -= 1;
+            return true;
+        }
+        return false; // caller should reject or queue the request
+    }
+
+    private void refill() {
+        long now = System.currentTimeMillis();
+        double tokensToAdd = (now - lastRefillTimestamp) * refillPerMs;
+        tokens = Math.min(capacity, tokens + tokensToAdd);
+        lastRefillTimestamp = now;
+    }
+}
+// capacity=100, refillPerMs=100/60000 -&gt; allows bursts up to 100,
+// enforces a long-run average of 100 requests/minute</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -5980,7 +7152,7 @@
             <strong>Active-active</strong>: multiple nodes actively serve
             traffic simultaneously — no cutover delay on failure (the others
             just absorb more load), but requires handling multi-writer
-            consistency (§8).
+            consistency (<a href="#t-distsys">§8</a>).
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -5991,8 +7163,10 @@
                 they're primary (a 'split brain,' which can cause silent data
                 divergence) is itself a consensus problem — you cannot solve it
                 with a single node's local judgment alone, which is why real
-                failover systems lean on the same coordination primitives (§8)
-                used for leader election generally.
+                failover systems lean on the same coordination primitives (<a
+                  href="#t-distsys"
+                  >§8</a
+                >) used for leader election generally.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -6142,11 +7316,11 @@
             <strong>without a database lookup</strong> — the signature proves it
             wasn't tampered with since issuance. This statelessness is exactly
             what makes JWTs attractive for horizontally scaled, stateless
-            services (§10). The trade-off: a JWT can't be revoked before its
-            expiry without extra machinery (a blocklist, which reintroduces the
-            state you were trying to avoid) — so JWTs are usually short-lived,
-            paired with a longer-lived refresh token that <em>is</em> checked
-            against a revocable store.
+            services (<a href="#t-scale">§10</a>). The trade-off: a JWT can't be
+            revoked before its expiry without extra machinery (a blocklist,
+            which reintroduces the state you were trying to avoid) — so JWTs are
+            usually short-lived, paired with a longer-lived refresh token that
+            <em>is</em> checked against a revocable store.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -6315,8 +7489,9 @@
                 to some scope of an account's data — it says nothing about the
                 identity of the resource owner in a standardized, verifiable
                 way. OIDC bolts on exactly that missing piece: a signed
-                assertion of who the user is, in the same JWT format §12's JWT
-                keyword describes, issued alongside the access token.
+                assertion of who the user is, in the same JWT format
+                <a href="#t-security">§12</a>'s JWT keyword describes, issued
+                alongside the access token.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -6479,6 +7654,30 @@
                 structure.
               </p>
             </div>
+          </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Parameterized query — the fix is structural, not a filter</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// VULNERABLE — user input becomes part of the SQL grammar itself
+String sql = "SELECT * FROM users WHERE email = '" + email + "'";
+// email = "x' OR '1'='1" turns the WHERE clause into a tautology
+
+// SAFE — query structure and data are sent as two separate channels;
+// the driver binds the value, the DB never re-parses it as SQL
+String sql = "SELECT * FROM users WHERE email = ?";
+PreparedStatement stmt = connection.prepareStatement(sql);
+stmt.setString(1, email);   // bound as data, not concatenated as text
+ResultSet rs = stmt.executeQuery();
+
+// Same principle in JPA/Hibernate — never build a native query by
+// concatenating strings; use named/positional parameters instead
+@Query("SELECT u FROM User u WHERE u.email = :email")
+User findByEmail(@Param("email") String email);</code></pre>
           </div>
 
           <div class="ms-callout coral">
@@ -6675,9 +7874,10 @@
             dedicated secrets manager (Vault, AWS Secrets Manager) with access
             control and rotation. <strong>Encryption at rest</strong> protects
             data on disk (in case the storage medium itself is stolen/accessed
-            directly). <strong>Encryption in transit</strong> (TLS, §1) protects
-            data on the network. For passwords specifically: never encrypt
-            (reversible) — <strong>hash</strong>
+            directly). <strong>Encryption in transit</strong> (TLS,
+            <a href="#t-http">§1</a>) protects data on the network. For
+            passwords specifically: never encrypt (reversible) —
+            <strong>hash</strong>
             with a slow, salted algorithm (bcrypt, Argon2), so even a full
             database breach doesn't directly expose usable passwords.
           </p>
@@ -6866,14 +8066,14 @@
                 + label set, timestamp, value) in its own time-series database,
                 optimized for exactly this append-mostly, time-ordered access
                 pattern (similar in spirit to the time-series storage engines in
-                §20). A histogram specifically buckets observed values into
-                predefined ranges (e.g. under 10ms, under 50ms, under 100ms, and
-                so on) and Prometheus's query language can compute a percentile
-                from those bucket counts at query time — this is why histogram
-                bucket boundaries have to be chosen thoughtfully upfront; a
-                percentile computed from poorly-chosen buckets is only as
-                precise as the bucket granularity around that percentile's
-                actual value.
+                <a href="#t-data">§20</a>). A histogram specifically buckets
+                observed values into predefined ranges (e.g. under 10ms, under
+                50ms, under 100ms, and so on) and Prometheus's query language
+                can compute a percentile from those bucket counts at query time
+                — this is why histogram bucket boundaries have to be chosen
+                thoughtfully upfront; a percentile computed from poorly-chosen
+                buckets is only as precise as the bucket granularity around that
+                percentile's actual value.
               </p>
             </div>
           </div>
@@ -7141,8 +8341,10 @@
                 >⚙ How It Works Internally</span
               >
               <p>
-                Burn-rate alerting computes how fast the error budget (§13) is
-                being consumed relative to the rate that would exhaust it
+                Burn-rate alerting computes how fast the error budget (<a
+                  href="#t-observability"
+                  >§13</a
+                >) is being consumed relative to the rate that would exhaust it
                 exactly at the end of the SLO window — a fast burn rate (e.g.
                 10x the sustainable rate) triggers a high-urgency page quickly
                 even though only a small absolute amount of budget has been
@@ -7565,14 +8767,14 @@
         <div class="kw-block" id="kw-pooling-perf">
           <h3>Pooling (as a performance lever)</h3>
           <p>
-            (Cross-reference §1.) Beyond connection pooling, the general
-            principle — reusing expensive-to-create resources instead of
-            creating/destroying them per request — applies broadly: thread
-            pools, object pools, prepared statement caches. The performance win
-            comes from avoiding repeated setup cost (allocation, handshake,
-            parsing); the risk is stale or leaked resources sitting in the pool
-            if lifecycle management (health checks, max age, leak detection)
-            isn't handled correctly.
+            (Cross-reference <a href="#t-http">§1</a>.) Beyond connection
+            pooling, the general principle — reusing expensive-to-create
+            resources instead of creating/destroying them per request — applies
+            broadly: thread pools, object pools, prepared statement caches. The
+            performance win comes from avoiding repeated setup cost (allocation,
+            handshake, parsing); the risk is stale or leaked resources sitting
+            in the pool if lifecycle management (health checks, max age, leak
+            detection) isn't handled correctly.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -7792,8 +8994,11 @@
             trigger. At scale, the key concern is
             <strong>ensuring exactly one instance runs</strong> even with a
             horizontally-scaled fleet — a naive cron on every box would run the
-            job N times. Solved with a distributed lock (§6) or a dedicated
-            scheduler service that only one node "wins" leadership for.
+            job N times. Solved with a distributed lock (<a
+              href="#t-concurrency"
+              >§6</a
+            >) or a dedicated scheduler service that only one node "wins"
+            leadership for.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -7820,9 +9025,10 @@
                 succeeds (because no unexpired lock row existed) proceeds to
                 execute the job — every other node's conflicting insert simply
                 fails, and they skip execution for that run, relying on the
-                database's own atomicity guarantee (§3) rather than any
-                distributed consensus protocol, since the lock is scoped to
-                whichever single database already backs the application.
+                database's own atomicity guarantee (<a href="#t-db">§3</a>)
+                rather than any distributed consensus protocol, since the lock
+                is scoped to whichever single database already backs the
+                application.
               </p>
             </div>
           </div>
@@ -7852,11 +9058,13 @@
         <div class="kw-block" id="kw-retries-bg">
           <h3>Retries (background context)</h3>
           <p>
-            (Cross-reference §7/§11.) Background jobs are exactly where retry
-            logic matters most, since there's no user waiting synchronously —
-            you can afford minutes or hours of retry delay for a job that must
-            eventually succeed, something you'd never do on a synchronous
-            request path.
+            (Cross-reference <a href="#t-messaging">§7</a>/<a
+              href="#t-reliability"
+              >§11</a
+            >.) Background jobs are exactly where retry logic matters most,
+            since there's no user waiting synchronously — you can afford minutes
+            or hours of retry delay for a job that must eventually succeed,
+            something you'd never do on a synchronous request path.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -7916,9 +9124,10 @@
         <div class="kw-block" id="kw-dlqs">
           <h3>DLQs</h3>
           <p>
-            (Cross-reference §7.) A dead-letter queue is where jobs go after
-            exhausting retries — not to be discarded, but to be inspected. A
-            healthy DLQ practice includes <strong>alerting on DLQ depth</strong>
+            (Cross-reference <a href="#t-messaging">§7</a>.) A dead-letter queue
+            is where jobs go after exhausting retries — not to be discarded, but
+            to be inspected. A healthy DLQ practice includes
+            <strong>alerting on DLQ depth</strong>
             (a growing DLQ means something systemic is failing, not just one bad
             message) and a defined process for replaying messages back into the
             main queue after the underlying issue is fixed.
@@ -7977,12 +9186,12 @@
         <div class="kw-block" id="kw-idempotentjobs">
           <h3>Idempotent Jobs</h3>
           <p>
-            (Cross-reference §2/§9.) Because at-least-once delivery means any
-            background job might run more than once, every job handler should be
-            written so re-running it with the same input produces the same end
-            state — check-then-act patterns ("if not already processed,
-            process") using a persisted processed-ID record are the standard
-            defense.
+            (Cross-reference <a href="#t-api">§2</a>/<a href="#t-txn">§9</a>.)
+            Because at-least-once delivery means any background job might run
+            more than once, every job handler should be written so re-running it
+            with the same input produces the same end state — check-then-act
+            patterns ("if not already processed, process") using a persisted
+            processed-ID record are the standard defense.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -8339,13 +9548,13 @@
         <div class="kw-block" id="kw-load-testing-testing">
           <h3>Load Testing (in a testing-strategy context)</h3>
           <p>
-            (Cross-reference §14.) Within a testing strategy, load tests answer
-            a fundamentally different question than functional tests — not "does
-            it work correctly" but "does it keep working correctly, at the
-            rate/scale we expect." A common maturity gap: teams have thorough
-            functional test coverage but zero load testing, and discover their
-            actual capacity ceiling during a real traffic spike instead of in a
-            controlled test.
+            (Cross-reference <a href="#t-perf">§14</a>.) Within a testing
+            strategy, load tests answer a fundamentally different question than
+            functional tests — not "does it work correctly" but "does it keep
+            working correctly, at the rate/scale we expect." A common maturity
+            gap: teams have thorough functional test coverage but zero load
+            testing, and discover their actual capacity ceiling during a real
+            traffic spike instead of in a controlled test.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -8405,13 +9614,13 @@
         <div class="kw-block" id="kw-stresstesting">
           <h3>Stress Testing</h3>
           <p>
-            (Cross-reference §14.) Distinct from load testing: stress testing
-            deliberately pushes past expected capacity to find the breaking
-            point and characterize <em>how</em> it breaks — does it degrade
-            gracefully (slower responses, shedding low-priority work) or fail
-            catastrophically (crash, cascading failure across dependencies)? The
-            answer directly informs what reliability patterns (§11) are actually
-            needed.
+            (Cross-reference <a href="#t-perf">§14</a>.) Distinct from load
+            testing: stress testing deliberately pushes past expected capacity
+            to find the breaking point and characterize <em>how</em> it breaks —
+            does it degrade gracefully (slower responses, shedding low-priority
+            work) or fail catastrophically (crash, cascading failure across
+            dependencies)? The answer directly informs what reliability patterns
+            (<a href="#t-reliability">§11</a>) are actually needed.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -8432,14 +9641,18 @@
               >
               <p>
                 A stress test typically ramps concurrency well past the point
-                where the system's own reliability mechanisms (§11) are expected
-                to kick in — the useful observation isn't the exact breaking
-                point number itself, it's whether those mechanisms (rate
-                limiting, circuit breakers, connection pool queueing with clear
-                timeouts) actually activate and contain the failure, or whether
-                the system instead exhibits unbounded resource growth, cascading
-                failure (§24), or a hard crash with no graceful intermediate
-                degraded state at all.
+                where the system's own reliability mechanisms (<a
+                  href="#t-reliability"
+                  >§11</a
+                >) are expected to kick in — the useful observation isn't the
+                exact breaking point number itself, it's whether those
+                mechanisms (rate limiting, circuit breakers, connection pool
+                queueing with clear timeouts) actually activate and contain the
+                failure, or whether the system instead exhibits unbounded
+                resource growth, cascading failure (<a href="#t-scalebehav"
+                  >§24</a
+                >), or a hard crash with no graceful intermediate degraded state
+                at all.
               </p>
             </div>
           </div>
@@ -8506,9 +9719,10 @@
                 discovering a resilience gap during an unattended overnight real
                 outage. Chaos Kong extends the same idea to simulate an entire
                 AWS region becoming unavailable, testing whether cross-region
-                failover mechanisms (§11's failover/DR patterns) actually work
-                end-to-end under the closest-to-real conditions achievable
-                without an actual regional outage.
+                failover mechanisms (<a href="#t-reliability">§11</a>'s
+                failover/DR patterns) actually work end-to-end under the
+                closest-to-real conditions achievable without an actual regional
+                outage.
               </p>
             </div>
           </div>
@@ -8926,20 +10140,22 @@
         <h2><span class="ms-section-num">§18</span>Distributed APIs</h2>
         <p>
           When an API call crosses a network boundary to another service you
-          don't control the uptime of, everything from §11 (Reliability) applies
-          specifically to that call — this section is those patterns viewed
-          through the lens of service-to-service API calls specifically.
+          don't control the uptime of, everything from
+          <a href="#t-reliability">§11</a> (Reliability) applies specifically to
+          that call — this section is those patterns viewed through the lens of
+          service-to-service API calls specifically.
         </p>
 
         <div class="kw-block" id="kw-timeouts-distapi">
           <h3>Timeouts (distributed API context)</h3>
           <p>
-            (Cross-reference §1.) In a call chain across services, timeout
-            budgets should be allocated explicitly: if your service has a
-            2-second SLA to its caller, and it calls three downstream services
-            sequentially, each downstream timeout must leave room for the others
-            — a common mistake is giving every downstream call the full 2-second
-            timeout, which can let one slow call alone blow the entire budget.
+            (Cross-reference <a href="#t-http">§1</a>.) In a call chain across
+            services, timeout budgets should be allocated explicitly: if your
+            service has a 2-second SLA to its caller, and it calls three
+            downstream services sequentially, each downstream timeout must leave
+            room for the others — a common mistake is giving every downstream
+            call the full 2-second timeout, which can let one slow call alone
+            blow the entire budget.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -8999,13 +10215,14 @@
         <div class="kw-block" id="kw-retries-distapi">
           <h3>Retries (distributed API context)</h3>
           <p>
-            (Cross-reference §11.) Retries at every layer of a call chain can
-            multiply catastrophically — if service A retries 3x, and it calls B
-            which also retries 3x, a single failure at the bottom of the chain
-            can turn into 9 (or more, at deeper chains) actual attempts hitting
-            the failing service, amplifying exactly the load spike you're trying
-            to survive. The fix: retry budgets and only retrying at one
-            well-chosen layer of the chain, not every layer independently.
+            (Cross-reference <a href="#t-reliability">§11</a>.) Retries at every
+            layer of a call chain can multiply catastrophically — if service A
+            retries 3x, and it calls B which also retries 3x, a single failure
+            at the bottom of the chain can turn into 9 (or more, at deeper
+            chains) actual attempts hitting the failing service, amplifying
+            exactly the load spike you're trying to survive. The fix: retry
+            budgets and only retrying at one well-chosen layer of the chain, not
+            every layer independently.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9075,12 +10292,12 @@
         <div class="kw-block" id="kw-circuitbreakers-distapi">
           <h3>Circuit Breakers (distributed API context)</h3>
           <p>
-            (Cross-reference §11.) In a service mesh, circuit breaking is often
-            applied uniformly at the infrastructure layer (Envoy/Istio config)
-            rather than in each service's application code — a single,
-            consistent policy applied transparently to every outbound call,
-            instead of every team reimplementing the pattern themselves
-            (inconsistently, with bugs).
+            (Cross-reference <a href="#t-reliability">§11</a>.) In a service
+            mesh, circuit breaking is often applied uniformly at the
+            infrastructure layer (Envoy/Istio config) rather than in each
+            service's application code — a single, consistent policy applied
+            transparently to every outbound call, instead of every team
+            reimplementing the pattern themselves (inconsistently, with bugs).
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9144,10 +10361,11 @@
             the first hasn't responded within some threshold (often a percentile
             of expected latency, e.g. the p95), and uses whichever response
             returns first, canceling the other. This directly attacks tail
-            latency (§14) — if a small percentage of requests to any one backend
-            are randomly slow, hedging dramatically cuts the odds that
-            <em>your specific</em> request is one of the unlucky slow ones, at
-            the cost of extra load on the backend from the duplicate requests.
+            latency (<a href="#t-perf">§14</a>) — if a small percentage of
+            requests to any one backend are randomly slow, hedging dramatically
+            cuts the odds that <em>your specific</em> request is one of the
+            unlucky slow ones, at the cost of extra load on the backend from the
+            duplicate requests.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9217,7 +10435,8 @@
             latency of a fan-out call is bound by its slowest branch (unless you
             use hedging or partial-response strategies), and a failure in any
             one branch needs an explicit policy: fail the whole request, or
-            degrade gracefully (§11) and return partial results.
+            degrade gracefully (<a href="#t-reliability">§11</a>) and return
+            partial results.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9241,11 +10460,12 @@
                 concurrent async calls (parallel Futures/Promises, or a reactive
                 pipeline combining multiple publishers) rather than sequential
                 awaits — the aggregation code waits on all of them (or a subset,
-                if partial results are acceptable per §11's degradation pattern)
-                before assembling the combined response, meaning the
-                aggregator's own latency contribution is essentially the slowest
-                branch plus a small assembly overhead, not the sum of every
-                branch's individual latency.
+                if partial results are acceptable per
+                <a href="#t-reliability">§11</a>'s degradation pattern) before
+                assembling the combined response, meaning the aggregator's own
+                latency contribution is essentially the slowest branch plus a
+                small assembly overhead, not the sum of every branch's
+                individual latency.
               </p>
             </div>
           </div>
@@ -9345,12 +10565,13 @@
         <div class="kw-block" id="kw-degradation-distapi">
           <h3>Degradation (distributed API context)</h3>
           <p>
-            (Cross-reference §11.) At the API-call level, graceful degradation
-            usually means defining an explicit fallback response for a failed
-            call — a cached/default value, an empty result set with a flag, or
-            simply omitting an optional field — rather than propagating the
-            failure and turning one dependency's outage into a full request
-            failure for every caller in the chain above it.
+            (Cross-reference <a href="#t-reliability">§11</a>.) At the API-call
+            level, graceful degradation usually means defining an explicit
+            fallback response for a failed call — a cached/default value, an
+            empty result set with a flag, or simply omitting an optional field —
+            rather than propagating the failure and turning one dependency's
+            outage into a full request failure for every caller in the chain
+            above it.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9507,15 +10728,17 @@
           <p>
             Kubernetes is a container orchestrator: you declare the desired
             state (run 5 replicas of this container, expose it on this port,
-            give it these resource limits) and a <strong>control loop</strong>
-            continuously reconciles actual state toward that desired state —
-            restarting crashed containers, rescheduling pods from a failed node,
-            scaling replicas via the HPA (§10). Core objects: a
+            give it these resource limits) and a
+            <strong>control loop</strong> continuously reconciles actual state
+            toward that desired state — restarting crashed containers,
+            rescheduling pods from a failed node, scaling replicas via the HPA
+            (<a href="#t-scale">§10</a>). Core objects: a
             <strong>Pod</strong> (one or more co-located containers, the
             smallest deployable unit), a <strong>Deployment</strong> (manages a
             set of pod replicas and rolling updates), a
             <strong>Service</strong> (stable network identity for a set of
-            pods), and <strong>etcd</strong> (§8) storing all this state.
+            pods), and <strong>etcd</strong> (<a href="#t-distsys">§8</a>)
+            storing all this state.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9537,17 +10760,18 @@
               <p>
                 The reconciliation loop is implemented by controllers, each
                 watching a specific resource type via the API server (which
-                itself is backed by etcd, §8, as the single source of truth for
-                all cluster state) — a Deployment controller, on noticing its
-                actual running pod count doesn't match its spec's desired
-                replica count, simply creates or deletes Pod objects to correct
-                the difference, and the scheduler component separately assigns
-                any newly-created, unscheduled Pod to a specific node based on
-                that node's available resources. This loop runs continuously and
-                reactively (triggered by watch events on etcd changes) rather
-                than on a fixed polling interval, which is what makes recovery
-                from a node failure or a killed container happen within seconds
-                rather than on some slower periodic check cycle.
+                itself is backed by etcd, <a href="#t-distsys">§8</a>, as the
+                single source of truth for all cluster state) — a Deployment
+                controller, on noticing its actual running pod count doesn't
+                match its spec's desired replica count, simply creates or
+                deletes Pod objects to correct the difference, and the scheduler
+                component separately assigns any newly-created, unscheduled Pod
+                to a specific node based on that node's available resources.
+                This loop runs continuously and reactively (triggered by watch
+                events on etcd changes) rather than on a fixed polling interval,
+                which is what makes recovery from a node failure or a killed
+                container happen within seconds rather than on some slower
+                periodic check cycle.
               </p>
             </div>
           </div>
@@ -9653,8 +10877,8 @@
         <div class="kw-block" id="kw-healthchecks">
           <h3>Health Checks</h3>
           <p>
-            (Cross-reference §1.) Kubernetes specifically distinguishes two
-            probe types with different consequences: a
+            (Cross-reference <a href="#t-http">§1</a>.) Kubernetes specifically
+            distinguishes two probe types with different consequences: a
             <strong>liveness probe</strong> failing means "this container is
             stuck/dead, kill and restart it." A
             <strong>readiness probe</strong> failing means "this container is
@@ -9874,15 +11098,16 @@
         <div class="kw-block" id="kw-autoscaling-cost">
           <h3>Autoscaling &amp; Cost</h3>
           <p>
-            (Cross-reference §10.) In a cloud context, autoscaling isn't just a
-            performance lever — it's a direct cost lever: overprovisioning for
-            peak load 24/7 wastes money during off-peak hours; scaling
-            dynamically matches spend to actual demand. Cost optimization also
-            involves choosing the right pricing model per workload: on-demand
-            (flexible, most expensive), reserved/savings-plan (cheaper,
-            committed to steady baseline load), and spot instances (cheapest,
-            but can be reclaimed with little warning — only suitable for
-            interruptible, fault-tolerant workloads).
+            (Cross-reference <a href="#t-scale">§10</a>.) In a cloud context,
+            autoscaling isn't just a performance lever — it's a direct cost
+            lever: overprovisioning for peak load 24/7 wastes money during
+            off-peak hours; scaling dynamically matches spend to actual demand.
+            Cost optimization also involves choosing the right pricing model per
+            workload: on-demand (flexible, most expensive),
+            reserved/savings-plan (cheaper, committed to steady baseline load),
+            and spot instances (cheapest, but can be reclaimed with little
+            warning — only suitable for interruptible, fault-tolerant
+            workloads).
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -9957,11 +11182,13 @@
       <div class="ms-section" id="t-data">
         <h2><span class="ms-section-num">§20</span>Data &amp; Storage</h2>
         <p>
-          Beyond the transactional database (§3/§4), most real systems need
-          several other specialized storage systems, each optimized for a
-          fundamentally different access pattern — using the right one is about
-          matching the shape of your data and queries to the tool built for that
-          shape.
+          Beyond the transactional database (<a href="#t-db">§3</a>/<a
+            href="#t-dbint"
+            >§4</a
+          >), most real systems need several other specialized storage systems,
+          each optimized for a fundamentally different access pattern — using
+          the right one is about matching the shape of your data and queries to
+          the tool built for that shape.
         </p>
 
         <div class="kw-block" id="kw-objectstorage">
@@ -10115,12 +11342,13 @@
             <div class="deep-dive-row">
               <span class="deep-dive-label fp">⚛ First Principles</span>
               <p>
-                A B-tree index (§4) is built to answer 'find rows where this
-                column equals/ranges over this value' efficiently — it has no
-                concept of relevance ranking, fuzzy matching, or scoring how
-                well a document matches a multi-word query, because those
-                require an entirely different underlying data structure
-                purpose-built for text relevance, not exact-match lookup.
+                A B-tree index (<a href="#t-dbint">§4</a>) is built to answer
+                'find rows where this column equals/ranges over this value'
+                efficiently — it has no concept of relevance ranking, fuzzy
+                matching, or scoring how well a document matches a multi-word
+                query, because those require an entirely different underlying
+                data structure purpose-built for text relevance, not exact-match
+                lookup.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -10221,8 +11449,8 @@
               >
               <div class="kw-example-body">
                 Purpose-built exactly for the "many timestamped numeric samples,
-                queried by time range and aggregated" access pattern that §13's
-                metrics keyword described.
+                queried by time range and aggregated" access pattern that
+                <a href="#t-observability">§13</a>'s metrics keyword described.
               </div>
             </div>
             <div class="kw-example-card">
@@ -10241,14 +11469,14 @@
         <div class="kw-block" id="kw-documentstores">
           <h3>Document Stores</h3>
           <p>
-            (Cross-reference §3.) Document databases (MongoDB) store
-            semi-structured, often nested JSON-like documents without a fixed
-            schema enforced at the database level — good fit when your data is
-            naturally hierarchical (an order with nested line items) and you
-            want to avoid the join overhead of decomposing it across multiple
-            relational tables, at the cost of weaker cross-document
-            transactional guarantees (though modern MongoDB does support
-            multi-document transactions now, at a performance cost).
+            (Cross-reference <a href="#t-db">§3</a>.) Document databases
+            (MongoDB) store semi-structured, often nested JSON-like documents
+            without a fixed schema enforced at the database level — good fit
+            when your data is naturally hierarchical (an order with nested line
+            items) and you want to avoid the join overhead of decomposing it
+            across multiple relational tables, at the cost of weaker
+            cross-document transactional guarantees (though modern MongoDB does
+            support multi-document transactions now, at a performance cost).
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10346,16 +11574,16 @@
                 Polyglot persistence works operationally by treating each
                 storage system as the authoritative source of truth for the data
                 it's actually good at serving, and using event-driven
-                synchronization (CDC, the outbox pattern from §9) to keep the
-                others as derived, eventually-consistent read-optimized views —
-                a product's canonical, transactionally-correct record lives in
-                Postgres; a copy optimized for search relevance is
-                asynchronously derived into Elasticsearch; this only works
-                cleanly if the team is explicit about which system is the source
-                of truth (Postgres) versus which are derived, disposable,
-                rebuildable projections (Elasticsearch) that could in principle
-                be deleted and rebuilt from the source of truth without losing
-                any real information.
+                synchronization (CDC, the outbox pattern from
+                <a href="#t-txn">§9</a>) to keep the others as derived,
+                eventually-consistent read-optimized views — a product's
+                canonical, transactionally-correct record lives in Postgres; a
+                copy optimized for search relevance is asynchronously derived
+                into Elasticsearch; this only works cleanly if the team is
+                explicit about which system is the source of truth (Postgres)
+                versus which are derived, disposable, rebuildable projections
+                (Elasticsearch) that could in principle be deleted and rebuilt
+                from the source of truth without losing any real information.
               </p>
             </div>
           </div>
@@ -10427,38 +11655,48 @@
             </li>
             <li>
               <strong>APIs</strong> — define the interface between client and
-              system (§2) before the internals — this forces clarity on exactly
-              what data flows in and out, and surfaces requirements gaps early.
+              system (<a href="#t-api">§2</a>) before the internals — this
+              forces clarity on exactly what data flows in and out, and surfaces
+              requirements gaps early.
             </li>
             <li>
-              <strong>Data</strong> — model the data (§3), pick storage systems
-              matched to access patterns (§20), decide what needs strong vs.
-              eventual consistency (§8/§9).
+              <strong>Data</strong> — model the data (<a href="#t-db">§3</a>),
+              pick storage systems matched to access patterns (<a href="#t-data"
+                >§20</a
+              >), decide what needs strong vs. eventual consistency (<a
+                href="#t-distsys"
+                >§8</a
+              >/<a href="#t-txn">§9</a>).
             </li>
             <li>
               <strong>Architecture</strong> — lay out the major components
               (services, caches, queues, load balancers) and how they connect —
-              this is where most of §1, §5, §7, §17, §18 get applied.
+              this is where most of <a href="#t-http">§1</a>,
+              <a href="#t-cache">§5</a>, <a href="#t-messaging">§7</a>,
+              <a href="#t-arch">§17</a>, <a href="#t-distapi">§18</a> get
+              applied.
             </li>
             <li>
               <strong>Scaling</strong> — walk through the estimated numbers from
               step 2 against the architecture from step 5: does it hold? Where's
-              the bottleneck? Apply §10's levers (replication, partitioning,
-              caching) at the specific point that needs it, not everywhere
-              uniformly.
+              the bottleneck? Apply <a href="#t-scale">§10</a>'s levers
+              (replication, partitioning, caching) at the specific point that
+              needs it, not everywhere uniformly.
             </li>
             <li>
               <strong>Failures</strong> — explicitly walk through what breaks: a
               node dies, a network partition happens, a dependency is slow. This
-              is where §11's reliability patterns get justified by a specific
-              failure scenario, not applied by rote.
+              is where <a href="#t-reliability">§11</a>'s reliability patterns
+              get justified by a specific failure scenario, not applied by rote.
             </li>
             <li>
               <strong>Trade-offs</strong> — name what you gave up and why. Every
-              real design decision trades something for something else (§8's CAP
-              theorem is the canonical example) — being able to articulate the
-              trade-off explicitly is what separates a justified decision from a
-              guess.
+              real design decision trades something for something else (<a
+                href="#t-distsys"
+                >§8</a
+              >'s CAP theorem is the canonical example) — being able to
+              articulate the trade-off explicitly is what separates a justified
+              decision from a guess.
             </li>
           </ol>
         </div>
@@ -10487,13 +11725,17 @@
         <div class="kw-block" id="kw-trafficspikes">
           <h3>What happens when traffic spikes?</h3>
           <p>
-            Concretely: does the system degrade gracefully (§11 — slower
-            responses, shed low-priority work, rate limit) or fail
+            Concretely: does the system degrade gracefully (<a
+              href="#t-reliability"
+              >§11</a
+            >
+            — slower responses, shed low-priority work, rate limit) or fail
             catastrophically (cascading failure, total outage)? This question is
-            what justifies almost every pattern in §10 and §11 — they exist
-            specifically because "traffic spikes" is not a rare edge case, it's
-            an expected, recurring event (launches, viral content, seasonal
-            peaks) that every production system will face.
+            what justifies almost every pattern in
+            <a href="#t-scale">§10</a> and <a href="#t-reliability">§11</a> —
+            they exist specifically because "traffic spikes" is not a rare edge
+            case, it's an expected, recurring event (launches, viral content,
+            seasonal peaks) that every production system will face.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10517,12 +11759,12 @@
                 at the edge: instead of letting every arriving request attempt
                 to reach the backend (where it would compete for genuinely
                 limited resources and potentially cause the cascading failure
-                patterns in §24), it queues excess requests in a lightweight
-                holding layer and admits them to the real backend at a
-                controlled rate the backend can actually sustain — this converts
-                an uncontrolled overload event into a controlled, bounded one,
-                at the cost of some users experiencing an explicit wait rather
-                than an implicit, unpredictable one.
+                patterns in <a href="#t-scalebehav">§24</a>), it queues excess
+                requests in a lightweight holding layer and admits them to the
+                real backend at a controlled rate the backend can actually
+                sustain — this converts an uncontrolled overload event into a
+                controlled, bounded one, at the cost of some users experiencing
+                an explicit wait rather than an implicit, unpredictable one.
               </p>
             </div>
           </div>
@@ -10556,11 +11798,16 @@
           <h3>What happens when dependencies fail?</h3>
           <p>
             For every external call your system makes, ask: what's the timeout
-            (§1), is there a circuit breaker (§11), is there a fallback/degraded
-            mode (§11/§18), and is the failure isolated (bulkheads, §11) from
-            unrelated functionality? Doing this exercise for every dependency,
-            explicitly, before an incident forces you to, is the entire
-            discipline of production readiness reviews.
+            (<a href="#t-http">§1</a>), is there a circuit breaker (<a
+              href="#t-reliability"
+              >§11</a
+            >), is there a fallback/degraded mode (<a href="#t-reliability"
+              >§11</a
+            >/<a href="#t-distapi">§18</a>), and is the failure isolated
+            (bulkheads, <a href="#t-reliability">§11</a>) from unrelated
+            functionality? Doing this exercise for every dependency, explicitly,
+            before an incident forces you to, is the entire discipline of
+            production readiness reviews.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10621,11 +11868,12 @@
         <div class="kw-block" id="kw-duplicaterequests">
           <h3>What happens when requests duplicate?</h3>
           <p>
-            (Cross-reference §2/§9.) At-least-once delivery is the norm, not the
-            exception, across networks, queues, and client retries — so this
-            question is really "have I made this operation idempotent," and it
-            should be asked of every state-changing operation in the system, not
-            treated as a special case for payment endpoints alone.
+            (Cross-reference <a href="#t-api">§2</a>/<a href="#t-txn">§9</a>.)
+            At-least-once delivery is the norm, not the exception, across
+            networks, queues, and client retries — so this question is really
+            "have I made this operation idempotent," and it should be asked of
+            every state-changing operation in the system, not treated as a
+            special case for payment endpoints alone.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10650,13 +11898,13 @@
                 A double-submit-protected form combines a client-side debounce
                 (disabling the submit button immediately on first click, before
                 the network response returns) with a server-side idempotency key
-                (§2) generated once when the form is first rendered — the
-                client-side protection handles the common case cheaply and
-                instantly, while the server-side idempotency key is the actual
-                correctness guarantee, catching the cases the client-side
-                debounce can't (a genuine network-level retry, a user opening
-                the same form in two tabs) that the debounce alone has no
-                visibility into.
+                (<a href="#t-api">§2</a>) generated once when the form is first
+                rendered — the client-side protection handles the common case
+                cheaply and instantly, while the server-side idempotency key is
+                the actual correctness guarantee, catching the cases the
+                client-side debounce can't (a genuine network-level retry, a
+                user opening the same form in two tabs) that the debounce alone
+                has no visibility into.
               </p>
             </div>
           </div>
@@ -10689,14 +11937,14 @@
         <div class="kw-block" id="kw-deploymentsbreak">
           <h3>What happens when deployments break?</h3>
           <p>
-            (Cross-reference §19.) A safe deployment strategy assumes the new
-            version might be broken and limits the damage: canary/progressive
-            rollout limits exposure, automated rollback on regressed metrics
-            limits duration, and feature flags let you disable specific new
-            behavior without a full redeploy. The question to internalize: "how
-            quickly can we detect and undo a bad deploy" is at least as
-            important as "how do we prevent a bad deploy" — prevention will
-            never be perfect.
+            (Cross-reference <a href="#t-infra">§19</a>.) A safe deployment
+            strategy assumes the new version might be broken and limits the
+            damage: canary/progressive rollout limits exposure, automated
+            rollback on regressed metrics limits duration, and feature flags let
+            you disable specific new behavior without a full redeploy. The
+            question to internalize: "how quickly can we detect and undo a bad
+            deploy" is at least as important as "how do we prevent a bad deploy"
+            — prevention will never be perfect.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10787,10 +12035,10 @@
             </li>
             <li>
               <strong>Evidence</strong> — gather data before theorizing: logs
-              (§13), metrics, traces, recent deploys/config changes. Resist the
-              urge to fix before you've looked — the goal here is building an
-              accurate picture of what's actually happening, not confirming what
-              you already suspect.
+              (<a href="#t-observability">§13</a>), metrics, traces, recent
+              deploys/config changes. Resist the urge to fix before you've
+              looked — the goal here is building an accurate picture of what's
+              actually happening, not confirming what you already suspect.
             </li>
             <li>
               <strong>Hypothesis</strong> — form a specific, falsifiable
@@ -10865,13 +12113,16 @@
           <h3>Contention</h3>
           <p>
             Contention is what happens when many concurrent operations compete
-            for the same limited resource — a lock (§6), a connection pool (§1),
-            a hot row (§10), CPU cores. The fundamental relationship: as
-            contention increases, throughput doesn't just plateau, it can
-            actually <em>decrease</em> (more time spent coordinating/waiting
-            than doing useful work) — this is why "just add more
-            threads/instances" sometimes makes a contended system perform worse,
-            not better.
+            for the same limited resource — a lock (<a href="#t-concurrency"
+              >§6</a
+            >), a connection pool (<a href="#t-http">§1</a>), a hot row (<a
+              href="#t-scale"
+              >§10</a
+            >), CPU cores. The fundamental relationship: as contention
+            increases, throughput doesn't just plateau, it can actually
+            <em>decrease</em> (more time spent coordinating/waiting than doing
+            useful work) — this is why "just add more threads/instances"
+            sometimes makes a contended system perform worse, not better.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -10937,12 +12188,12 @@
         <div class="kw-block" id="kw-hotpartitions">
           <h3>Hot Partitions</h3>
           <p>
-            (Cross-reference §10.) At scale, uneven load distribution across an
-            otherwise well-scaled system is one of the most common "why isn't
-            scaling helping" root causes — the system as a whole has plenty of
-            capacity, but one specific shard/partition/key is saturated while
-            the rest sit idle. The diagnostic signature: an aggregate metric
-            (average CPU, total request rate) looks fine, but a
+            (Cross-reference <a href="#t-scale">§10</a>.) At scale, uneven load
+            distribution across an otherwise well-scaled system is one of the
+            most common "why isn't scaling helping" root causes — the system as
+            a whole has plenty of capacity, but one specific shard/partition/key
+            is saturated while the rest sit idle. The diagnostic signature: an
+            aggregate metric (average CPU, total request rate) looks fine, but a
             per-node/per-shard breakdown reveals one clear outlier.
           </p>
           <div class="deep-dive">
@@ -10993,9 +12244,10 @@
                 >Uneven partition assignment in Kafka</span
               >
               <div class="kw-example-body">
-                A skewed partition key (§7) means some consumers in a consumer
-                group are idle while one consumer's partition backs up — visible
-                as growing consumer lag on just one partition.
+                A skewed partition key (<a href="#t-messaging">§7</a>) means
+                some consumers in a consumer group are idle while one consumer's
+                partition backs up — visible as growing consumer lag on just one
+                partition.
               </div>
             </div>
           </div>
@@ -11005,12 +12257,14 @@
           <h3>Queue Buildup</h3>
           <p>
             Whenever arrival rate exceeds processing rate for any sustained
-            period, a queue (explicit — a message queue, §7 — or implicit — a
-            connection pool's wait list, an OS's TCP accept backlog) grows
-            without bound. By Little's Law (§14), a growing queue directly means
-            growing latency for anything waiting in it — and if the queue itself
-            has a bound, eventually it starts rejecting new work (backpressure,
-            §7) instead of accepting it and making the problem worse.
+            period, a queue (explicit — a message queue,
+            <a href="#t-messaging">§7</a> — or implicit — a connection pool's
+            wait list, an OS's TCP accept backlog) grows without bound. By
+            Little's Law (<a href="#t-perf">§14</a>), a growing queue directly
+            means growing latency for anything waiting in it — and if the queue
+            itself has a bound, eventually it starts rejecting new work
+            (backpressure, <a href="#t-messaging">§7</a>) instead of accepting
+            it and making the problem worse.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -11020,9 +12274,10 @@
                 mismatch between arrival rate and processing rate without ever
                 visibly failing — but that absorption comes at the direct cost
                 of growing latency for everything waiting in it (per Little's
-                Law, §14), meaning an unbounded queue converts a capacity
-                problem into a slowly, invisibly worsening latency problem
-                instead of surfacing it immediately as an explicit failure.
+                Law, <a href="#t-perf">§14</a>), meaning an unbounded queue
+                converts a capacity problem into a slowly, invisibly worsening
+                latency problem instead of surfacing it immediately as an
+                explicit failure.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -11084,11 +12339,11 @@
             As available memory shrinks (a leak, an oversized cache, too many
             concurrent large requests buffered in memory), systems typically
             degrade through a predictable sequence: increased garbage collection
-            frequency/pause time (in GC'd languages, §14), increased latency,
-            and eventually an out-of-memory kill or crash. The insidious part:
-            the early stages (increased GC pressure) often look like a generic
-            "slowness" problem rather than pointing directly at memory, unless
-            you're specifically watching memory/GC metrics.
+            frequency/pause time (in GC'd languages, <a href="#t-perf">§14</a>),
+            increased latency, and eventually an out-of-memory kill or crash.
+            The insidious part: the early stages (increased GC pressure) often
+            look like a generic "slowness" problem rather than pointing directly
+            at memory, unless you're specifically watching memory/GC metrics.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -11132,8 +12387,8 @@
               >
               <div class="kw-example-body">
                 Latency creeps up over days/weeks, not suddenly — heap and
-                GC-pause-time dashboards (§13) reveal the trend well before an
-                eventual OOM crash.
+                GC-pause-time dashboards (<a href="#t-observability">§13</a>)
+                reveal the trend well before an eventual OOM crash.
               </div>
             </div>
             <div class="kw-example-card">
@@ -11142,10 +12397,11 @@
                 growth</span
               >
               <div class="kw-example-body">
-                A cache with no eviction policy or max size (§5) grows unbounded
-                as traffic and unique keys grow, eventually consuming all
-                available heap — a design gap, not a bug in the traditional
-                sense.
+                A cache with no eviction policy or max size (<a href="#t-cache"
+                  >§5</a
+                >) grows unbounded as traffic and unique keys grow, eventually
+                consuming all available heap — a design gap, not a bug in the
+                traditional sense.
               </div>
             </div>
           </div>
@@ -11157,13 +12413,17 @@
             A cascading failure is when one component's failure causes increased
             load or reduced capacity elsewhere, which causes further failures,
             in a compounding chain — the mechanism behind most large, dramatic
-            outages. Common triggers: retry storms (§18), connection pool
-            exhaustion from one slow dependency (§1), a load balancer routing
-            traffic to already-overloaded healthy instances after others fail
-            (making the survivors fail too), or a thundering herd (§5) after a
-            cache/service restart. Nearly every pattern in §11 (circuit
-            breakers, bulkheads, backoff, graceful degradation) exists
-            specifically to break this chain reaction before it compounds.
+            outages. Common triggers: retry storms (<a href="#t-distapi">§18</a
+            >), connection pool exhaustion from one slow dependency (<a
+              href="#t-http"
+              >§1</a
+            >), a load balancer routing traffic to already-overloaded healthy
+            instances after others fail (making the survivors fail too), or a
+            thundering herd (<a href="#t-cache">§5</a>) after a cache/service
+            restart. Nearly every pattern in
+            <a href="#t-reliability">§11</a> (circuit breakers, bulkheads,
+            backoff, graceful degradation) exists specifically to break this
+            chain reaction before it compounds.
           </p>
           <div class="deep-dive">
             <div class="deep-dive-row">
@@ -11172,11 +12432,12 @@
                 In a system of interdependent components, one component's
                 failure changes the load or capacity conditions for every
                 component that depends on it — if those downstream effects
-                aren't explicitly bounded (via the patterns in §11), a single,
-                initially-contained failure can propagate outward through the
-                dependency graph, each hop potentially amplifying rather than
-                absorbing the disturbance, which is what turns a small,
-                localized incident into a large, systemic one.
+                aren't explicitly bounded (via the patterns in
+                <a href="#t-reliability">§11</a>), a single, initially-contained
+                failure can propagate outward through the dependency graph, each
+                hop potentially amplifying rather than absorbing the
+                disturbance, which is what turns a small, localized incident
+                into a large, systemic one.
               </p>
             </div>
             <div class="deep-dive-row">
@@ -11215,10 +12476,11 @@
                 >One slow dependency exhausting a shared thread pool</span
               >
               <div class="kw-example-body">
-                Without a bulkhead (§11), a slow but unrelated downstream
-                service can consume every thread in a shared pool, causing
-                completely unrelated endpoints to start failing too — a single
-                point of failure hiding inside shared infrastructure.
+                Without a bulkhead (<a href="#t-reliability">§11</a>), a slow
+                but unrelated downstream service can consume every thread in a
+                shared pool, causing completely unrelated endpoints to start
+                failing too — a single point of failure hiding inside shared
+                infrastructure.
               </div>
             </div>
           </div>
@@ -11245,14 +12507,23 @@
           "
         >
           Every section on this page reinforces the same handful of ideas from
-          different angles: shared mutable state needs coordination (§6, §9);
-          network calls need timeouts and idempotency because they can fail
-          ambiguously (§1, §2, §9, §18); staleness is a trade you make
-          deliberately for speed or availability, never an accident (§5, §8,
-          §9); and almost every large-scale failure is one component's local
-          problem being allowed to propagate outward uncontained (§11, §24). If
-          you can hold those four ideas clearly, most of the 130+ keywords above
-          are really just specific, named instances of them.
+          different angles: shared mutable state needs coordination (<a
+            href="#t-concurrency"
+            >§6</a
+          >, <a href="#t-txn">§9</a>); network calls need timeouts and
+          idempotency because they can fail ambiguously (<a href="#t-http">§1</a
+          >, <a href="#t-api">§2</a>, <a href="#t-txn">§9</a>,
+          <a href="#t-distapi">§18</a>); staleness is a trade you make
+          deliberately for speed or availability, never an accident (<a
+            href="#t-cache"
+            >§5</a
+          >, <a href="#t-distsys">§8</a>, <a href="#t-txn">§9</a>); and almost
+          every large-scale failure is one component's local problem being
+          allowed to propagate outward uncontained (<a href="#t-reliability"
+            >§11</a
+          >, <a href="#t-scalebehav">§24</a>). If you can hold those four ideas
+          clearly, most of the 130+ keywords above are really just specific,
+          named instances of them.
         </p>
       </div>
     </div>
