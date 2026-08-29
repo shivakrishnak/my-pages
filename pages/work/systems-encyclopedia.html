@@ -190,6 +190,108 @@
         font-weight: 700;
         fill: #fff;
       }
+
+      /* Retrieval Practice widget */
+      .retrieval-widget {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+      .retrieval-stats {
+        display: flex;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-2);
+      }
+      .retrieval-stat {
+        display: flex;
+        flex-direction: column;
+      }
+      .retrieval-stat-num {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-1);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .retrieval-stat-num.teal {
+        color: var(--teal);
+      }
+      .retrieval-stat-num.amber {
+        color: var(--amber);
+      }
+      .retrieval-stat-label {
+        font-size: 10.5px;
+        color: var(--text-4);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-caps);
+        margin-top: 2px;
+      }
+      .retrieval-card {
+        padding: var(--space-8) var(--space-6);
+        text-align: center;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .retrieval-section-tag {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--indigo);
+        background: var(--indigo-lt);
+        padding: 3px 12px;
+        border-radius: var(--radius-pill);
+        margin-bottom: var(--space-4);
+      }
+      .retrieval-term {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text-1);
+        letter-spacing: var(--tracking-tight);
+        margin-bottom: var(--space-2);
+      }
+      .retrieval-prompt {
+        font-size: 13px;
+        color: var(--text-4);
+        margin-bottom: var(--space-2);
+      }
+      .retrieval-back {
+        display: none;
+        font-size: 14.5px;
+        color: var(--text-2);
+        line-height: var(--leading-relaxed);
+        max-width: 560px;
+        text-align: left;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: var(--space-4) var(--space-5);
+        margin-top: var(--space-3);
+      }
+      .retrieval-back.visible {
+        display: block;
+      }
+      .retrieval-controls {
+        display: flex;
+        gap: var(--space-2);
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: var(--space-4) var(--space-5) var(--space-6);
+      }
+      .retrieval-empty {
+        padding: var(--space-8) var(--space-6);
+        text-align: center;
+        color: var(--text-3);
+        font-size: 14px;
+      }
     </style>
   </head>
   <body
@@ -256,6 +358,9 @@
         <a href="#t-prod">🧭 Production Thinking</a>
         <a href="#t-debug">🐞 Debugging</a>
         <a href="#t-scalebehav">🌊 Scale Behavior</a>
+        <a href="#t-flow">🧵 End-to-End Flow</a>
+        <a href="#t-interview">🎯 Interview Question Bank</a>
+        <a href="#t-retrieval">🧠 Retrieval Practice</a>
       </div>
 
       <hr class="ms-divider" />
@@ -268,12 +373,13 @@
         </h2>
         <p>
           This is the intuition check behind almost every estimation step in
-          <a href="#t-sysdesign">§21</a>'s System Design flow, and the reason
-          hedging (<a href="#t-distapi">§18</a>), tail latency (<a
-            href="#t-perf"
-            >§14</a
-          >), and cache placement (<a href="#t-cache">§5</a>) matter as much as
-          they do:
+          <a href="#t-sysdesign"><a href="#t-sysdesign">§21</a></a
+          >'s System Design flow, and the reason hedging (<a href="#t-distapi"
+            >§18</a
+          >), tail latency (<a href="#t-perf">§14</a>), and cache placement (<a
+            href="#t-cache"
+            >§5</a
+          >) matter as much as they do:
           <strong
             >every layer between L1 cache and a cross-region network call is
             roughly 10&ndash;1000x slower than the layer above it.</strong
@@ -382,7 +488,7 @@
           single slow cross-region call can cost more than the rest of a
           request's entire compute time combined. When estimating a design (<a
             href="#t-sysdesign"
-            >§21</a
+            ><a href="#t-sysdesign">§21</a></a
           >), sanity-check every "this should be fast" claim against this table
           before trusting it.
         </div>
@@ -506,6 +612,66 @@
             blocked or throttled by some corporate firewalls, so clients
             silently fall back to HTTP/2.
           </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                HTTP/1.1 vs. HTTP/2 vs. HTTP/3
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>HTTP/1.1</th>
+                  <th>HTTP/2</th>
+                  <th>HTTP/3</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Transport</td>
+                  <td>TCP</td>
+                  <td>TCP</td>
+                  <td>QUIC (over UDP)</td>
+                </tr>
+                <tr>
+                  <td>Multiplexing</td>
+                  <td>None (needs parallel connections)</td>
+                  <td>Yes, at HTTP layer</td>
+                  <td>Yes, at transport layer</td>
+                </tr>
+                <tr>
+                  <td>Head-of-line blocking</td>
+                  <td>Yes, per connection</td>
+                  <td>Transport-level (one lost packet stalls all streams)</td>
+                  <td>Eliminated (loss only stalls its own stream)</td>
+                </tr>
+                <tr>
+                  <td>Handshake cost</td>
+                  <td>TCP + TLS, separate round trips</td>
+                  <td>TCP + TLS, separate round trips</td>
+                  <td>Combined into ~1 round trip (0-RTT on resume)</td>
+                </tr>
+                <tr>
+                  <td>Header compression</td>
+                  <td>None</td>
+                  <td>HPACK</td>
+                  <td>QPACK</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label">Google Search &amp; YouTube</span>
@@ -1263,6 +1429,71 @@
             </div>
           </div>
 
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                REST vs. gRPC vs. GraphQL
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>REST</th>
+                  <th>gRPC</th>
+                  <th>GraphQL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Data shape</td>
+                  <td>Fixed per endpoint (over/under-fetch risk)</td>
+                  <td>Fixed per RPC method (schema-defined)</td>
+                  <td>Client-specified per query</td>
+                </tr>
+                <tr>
+                  <td>Format</td>
+                  <td>Usually JSON, human-readable</td>
+                  <td>Binary Protobuf, compact</td>
+                  <td>JSON over a single POST endpoint</td>
+                </tr>
+                <tr>
+                  <td>Browser-native</td>
+                  <td>Yes</td>
+                  <td>No — needs gRPC-Web proxy</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>Streaming</td>
+                  <td>Not natively</td>
+                  <td>Native (uni/bidirectional)</td>
+                  <td>Subscriptions (separate mechanism)</td>
+                </tr>
+                <tr>
+                  <td>Coupling</td>
+                  <td>Loose — good for public APIs</td>
+                  <td>Tight — best for services you control end-to-end</td>
+                  <td>Loose on shape, tight on schema</td>
+                </tr>
+                <tr>
+                  <td>Caching</td>
+                  <td>Native via HTTP GET semantics</td>
+                  <td>Not standard</td>
+                  <td>Harder — POST-based, needs custom caching</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label">GitHub GraphQL API v4</span>
@@ -1411,6 +1642,36 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Cursor pagination — indexed seek instead of
+                scan-and-discard</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// BAD at depth: OFFSET forces the DB to compute and discard N rows
+// every single call, and results shift if rows are inserted/deleted
+// between page requests.
+// SELECT * FROM orders ORDER BY created_at DESC OFFSET 100000 LIMIT 20;
+
+// GOOD: cursor pagination — an indexed range seek, cost independent
+// of how deep into the result set you are.
+@Query("""
+    SELECT o FROM Order o
+    WHERE (o.createdAt, o.id) &lt; (:cursorCreatedAt, :cursorId)
+    ORDER BY o.createdAt DESC, o.id DESC
+    """)
+List&lt;Order&gt; findNextPage(
+    @Param("cursorCreatedAt") Instant cursorCreatedAt,
+    @Param("cursorId") Long cursorId,
+    Pageable pageable);
+
+// The cursor returned to the client is just the last row's own
+// (createdAt, id) — an opaque token the client echoes back for the
+// next page, requiring a composite index on (created_at, id).</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label">Twitter/X timeline</span>
@@ -1480,6 +1741,36 @@
             </div>
           </div>
 
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Bean Validation — reject malformed input at the boundary,
+                before business logic</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>public record CreateOrderRequest(
+    @NotNull @Positive
+    Long customerId,
+
+    @NotEmpty
+    List&lt;@Valid LineItemRequest&gt; items,
+
+    @Email
+    String contactEmail
+) {}
+
+@PostMapping("/orders")
+public OrderResponse createOrder(@Valid @RequestBody CreateOrderRequest req) {
+    // If validation fails, Spring never even calls this method body —
+    // it returns 400 with field-level errors automatically.
+    return orderService.create(req);
+}
+// Business-rule validation (does this customer exist, is this SKU in
+// stock) still has to happen separately in orderService.create — Bean
+// Validation only catches structural/format issues, not domain state.</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -1546,6 +1837,33 @@
                 hand-rolling its own error JSON.
               </p>
             </div>
+          </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >RFC 7807 Problem Details — one consistent error shape
+                app-wide</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    @ExceptionHandler(InsufficientInventoryException.class)
+    public ProblemDetail handleInventory(InsufficientInventoryException e) {
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        pd.setTitle("Insufficient inventory");
+        pd.setDetail(e.getMessage());
+        pd.setType(URI.create("https://api.example.com/errors/inventory"));
+        pd.setProperty("sku", e.getSku());          // extension member
+        pd.setProperty("available", e.getAvailable());
+        return pd;
+    }
+}
+// Every error across the whole API now has the same {type, title,
+// status, detail, ...} shape — clients branch on `type`, not on
+// parsing whatever prose happens to be in `detail`.</code></pre>
           </div>
 
           <div class="kw-examples">
@@ -1747,6 +2065,84 @@ public PaymentResult charge(String idempotencyKey, ChargeRequest req) {
               </p>
             </div>
           </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                SQL vs. NoSQL at a glance
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>SQL (Relational)</th>
+                  <th>NoSQL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Schema</td>
+                  <td>Fixed, enforced at write time</td>
+                  <td>
+                    Flexible/schemaless (document, key-value) or wide-column
+                  </td>
+                </tr>
+                <tr>
+                  <td>Joins</td>
+                  <td>Native, arbitrary, planner-optimized</td>
+                  <td>Usually none — data modeled to avoid needing them</td>
+                </tr>
+                <tr>
+                  <td>Write scaling</td>
+                  <td>Vertical, or sharding with real effort</td>
+                  <td>Horizontal by design (most engines)</td>
+                </tr>
+                <tr>
+                  <td>Transactions</td>
+                  <td>Full ACID across multiple tables</td>
+                  <td>Often single-item atomic only (varies by engine)</td>
+                </tr>
+                <tr>
+                  <td>Query flexibility</td>
+                  <td>Ask any question later (ad-hoc queries)</td>
+                  <td>Schema/access patterns must be known upfront</td>
+                </tr>
+                <tr>
+                  <td>Best fit</td>
+                  <td>Complex relationships, strong consistency needs</td>
+                  <td>Simple access patterns at massive, elastic scale</td>
+                </tr>
+                <tr>
+                  <td>Example systems</td>
+                  <td>Postgres, MySQL, Oracle</td>
+                  <td>DynamoDB, MongoDB, Cassandra, Redis</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            style="
+              margin-top: var(--space-3);
+              font-size: 12.5px;
+              color: var(--text-3);
+              line-height: 1.6;
+            "
+          >
+            The real decision isn't SQL-vs-NoSQL in the abstract — it's whether
+            your access patterns are known and stable enough to design a schema
+            around them upfront (NoSQL) or need the flexibility to ask new
+            questions later (SQL).
+          </p>
 
           <div class="kw-examples">
             <div class="kw-example-card">
@@ -2119,6 +2515,77 @@ public PaymentResult charge(String idempotencyKey, ChargeRequest req) {
             catastrophic (e.g. seat booking, inventory decrement), while the
             rest of the app runs at Read Committed for throughput.
           </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Isolation Levels — Which Anomalies Each Prevents
+              </caption>
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>Dirty Read</th>
+                  <th>Non-Repeatable Read</th>
+                  <th>Phantom Read</th>
+                  <th>Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Read Uncommitted</td>
+                  <td>Possible</td>
+                  <td>Possible</td>
+                  <td>Possible</td>
+                  <td>Lowest</td>
+                </tr>
+                <tr>
+                  <td>Read Committed</td>
+                  <td>Prevented</td>
+                  <td>Possible</td>
+                  <td>Possible</td>
+                  <td>Low (Postgres/Oracle default)</td>
+                </tr>
+                <tr>
+                  <td>Repeatable Read</td>
+                  <td>Prevented</td>
+                  <td>Prevented</td>
+                  <td>Possible*</td>
+                  <td>Medium (MySQL/InnoDB default)</td>
+                </tr>
+                <tr>
+                  <td>Serializable</td>
+                  <td>Prevented</td>
+                  <td>Prevented</td>
+                  <td>Prevented</td>
+                  <td>Highest — real abort/retry rate</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            style="
+              margin-top: var(--space-3);
+              font-size: 12.5px;
+              color: var(--text-3);
+              line-height: 1.6;
+            "
+          >
+            *InnoDB's Repeatable Read actually also prevents most phantom reads
+            via next-key locking — a well-known implementation detail that goes
+            beyond the SQL standard's minimum guarantee for that level.
+          </p>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -2191,6 +2658,77 @@ public PaymentResult charge(String idempotencyKey, ChargeRequest req) {
               </p>
             </div>
           </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Synchronous vs. Asynchronous Replication
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Synchronous</th>
+                  <th>Asynchronous</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Commit acknowledged after</td>
+                  <td>Replica confirms receipt (and often fsync)</td>
+                  <td>Primary writes locally, ships to replica after</td>
+                </tr>
+                <tr>
+                  <td>Write latency</td>
+                  <td>Higher — pays the replica round trip</td>
+                  <td>Lower — no wait on replica at all</td>
+                </tr>
+                <tr>
+                  <td>Data loss on primary failure</td>
+                  <td>Zero (for the synced replica)</td>
+                  <td>Possible — recent unshipped writes can be lost</td>
+                </tr>
+                <tr>
+                  <td>Availability risk</td>
+                  <td>Primary can stall if replica is slow/down</td>
+                  <td>Primary never blocked by replica health</td>
+                </tr>
+                <tr>
+                  <td>Typical use</td>
+                  <td>One replica, for a strong durability guarantee</td>
+                  <td>Most/all read replicas, for read scaling</td>
+                </tr>
+                <tr>
+                  <td>Example</td>
+                  <td>MySQL semi-sync for financial writes</td>
+                  <td>Postgres streaming replication to read replicas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            style="
+              margin-top: var(--space-3);
+              font-size: 12.5px;
+              color: var(--text-3);
+              line-height: 1.6;
+            "
+          >
+            Most production systems use both at once: async replication broadly
+            for read scaling, plus a small number of synchronous replicas
+            specifically to bound worst-case data loss on the writes that matter
+            most.
+          </p>
 
           <div class="kw-examples">
             <div class="kw-example-card">
@@ -3145,6 +3683,59 @@ public void transfer(Account from, Account to, BigDecimal amount) {
             </div>
           </div>
 
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Cache-Aside vs. Write-Through vs. Write-Behind
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Cache-Aside</th>
+                  <th>Write-Through</th>
+                  <th>Write-Behind</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Who populates the cache</td>
+                  <td>App, on a miss</td>
+                  <td>App/client, synchronously on write</td>
+                  <td>App writes to cache; DB flush is async</td>
+                </tr>
+                <tr>
+                  <td>Write latency</td>
+                  <td>Normal (cache untouched on write)</td>
+                  <td>Higher — pays cache + DB both</td>
+                  <td>Lowest — DB write deferred</td>
+                </tr>
+                <tr>
+                  <td>Staleness risk</td>
+                  <td>Until next miss/TTL/invalidation</td>
+                  <td>Never — cache always current</td>
+                  <td>If cache node fails before flush, data loss</td>
+                </tr>
+                <tr>
+                  <td>Most common in practice</td>
+                  <td>Yes — the default pattern</td>
+                  <td>Where staleness is unacceptable</td>
+                  <td>High-throughput counters/metrics</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -3278,6 +3869,59 @@ public void transfer(Account from, Account to, BigDecimal amount) {
                 pure-recency LRU cache.
               </p>
             </div>
+          </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                LRU vs. LFU Eviction
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>LRU (Least Recently Used)</th>
+                  <th>LFU (Least Frequently Used)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Evicts based on</td>
+                  <td>How long since last access</td>
+                  <td>How many total accesses</td>
+                </tr>
+                <tr>
+                  <td>Implementation</td>
+                  <td>Doubly-linked list + hash map, O(1)</td>
+                  <td>Access counter per key, more bookkeeping</td>
+                </tr>
+                <tr>
+                  <td>Weakness</td>
+                  <td>One large scan can evict genuinely hot data</td>
+                  <td>Old, no-longer-popular items can stay stuck forever</td>
+                </tr>
+                <tr>
+                  <td>Good fit</td>
+                  <td>General-purpose caching, unknown access patterns</td>
+                  <td>Stable, long-term "hot set" that shouldn't churn</td>
+                </tr>
+                <tr>
+                  <td>Redis policy</td>
+                  <td>allkeys-lru</td>
+                  <td>allkeys-lfu</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="kw-examples">
@@ -3435,6 +4079,36 @@ public void transfer(Account from, Account to, BigDecimal amount) {
             the classic trigger — every key misses at once, not just one hot
             key, turning a routine deploy into a full DB overload incident.
           </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Single-flight: dedupe concurrent cache misses for the same
+                key</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>private final ConcurrentHashMap&lt;String, CompletableFuture&lt;Product&gt;&gt; inFlight
+    = new ConcurrentHashMap&lt;&gt;();
+
+public Product getProduct(String id) {
+    Product cached = cache.get(id);
+    if (cached != null) return cached;
+
+    // computeIfAbsent is atomic: if 50 threads miss on the same id at
+    // the same instant, only ONE of them creates the future and
+    // actually queries the DB — the other 49 just await the same one.
+    CompletableFuture&lt;Product&gt; future = inFlight.computeIfAbsent(id,
+        k -&gt; CompletableFuture.supplyAsync(() -&gt; {
+            Product p = database.findById(k);   // the one real DB hit
+            cache.put(k, p);
+            return p;
+        }).whenComplete((p, ex) -&gt; inFlight.remove(k)));
+
+    return future.join();
+}</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -5166,6 +5840,54 @@ public void transfer(Account from, Account to, BigDecimal amount) {
             </div>
           </div>
 
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Strong vs. Eventual Consistency
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Strong Consistency</th>
+                  <th>Eventual Consistency</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Guarantee</td>
+                  <td>Every read sees the latest committed write</td>
+                  <td>Replicas converge given enough time, no new writes</td>
+                </tr>
+                <tr>
+                  <td>Coordination cost</td>
+                  <td>Paid on every operation (quorum/consensus)</td>
+                  <td>None on the write path — fully async</td>
+                </tr>
+                <tr>
+                  <td>Availability under partition</td>
+                  <td>Lower — may refuse rather than risk staleness</td>
+                  <td>Higher — keeps serving from local state</td>
+                </tr>
+                <tr>
+                  <td>Good fit</td>
+                  <td>Money, inventory, anything correctness-critical</td>
+                  <td>View counts, feeds, anything staleness-tolerant</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -5638,6 +6360,80 @@ try {
     throw new ConflictException("Order was modified concurrently");
 }</code></pre>
           </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Optimistic vs. Pessimistic Locking
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Optimistic</th>
+                  <th>Pessimistic</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>When it locks</td>
+                  <td>Never locks upfront — checks a version at write time</td>
+                  <td>Locks immediately on read (SELECT ... FOR UPDATE)</td>
+                </tr>
+                <tr>
+                  <td>Cost on the common case</td>
+                  <td>Near zero — no lock overhead at all</td>
+                  <td>Always pays lock acquisition cost</td>
+                </tr>
+                <tr>
+                  <td>Cost on conflict</td>
+                  <td>Full wasted attempt + retry required</td>
+                  <td>None — the second transaction simply waits</td>
+                </tr>
+                <tr>
+                  <td>Best under</td>
+                  <td>Low contention (conflicts rare)</td>
+                  <td>High contention (conflicts common/expected)</td>
+                </tr>
+                <tr>
+                  <td>Failure mode</td>
+                  <td>OptimisticLockException on conflict</td>
+                  <td>Deadlock risk if lock ordering isn't consistent</td>
+                </tr>
+                <tr>
+                  <td>Typical mechanism</td>
+                  <td>A version column + conditional UPDATE</td>
+                  <td>
+                    Row-level exclusive lock held for transaction duration
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            style="
+              margin-top: var(--space-3);
+              font-size: 12.5px;
+              color: var(--text-3);
+              line-height: 1.6;
+            "
+          >
+            Rule of thumb: if two transactions touching the same row are rare,
+            optimistic wins because it pays nothing on the (common)
+            non-conflicting path. If they're frequent — the
+            last-seat-on-a-flight case — pessimistic wins because it avoids
+            wasted, repeatedly-failing attempts.
+          </p>
 
           <div class="kw-examples">
             <div class="kw-example-card">
@@ -6127,6 +6923,61 @@ public Order createOrder(OrderRequest req) {
             </div>
           </div>
 
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Vertical vs. Horizontal Scaling
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Vertical (Scale Up)</th>
+                  <th>Horizontal (Scale Out)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>What changes</td>
+                  <td>Bigger machine (more CPU/RAM)</td>
+                  <td>More machines</td>
+                </tr>
+                <tr>
+                  <td>Architecture changes needed</td>
+                  <td>None</td>
+                  <td>
+                    Requires statelessness, data partitioning, coordination
+                  </td>
+                </tr>
+                <tr>
+                  <td>Ceiling</td>
+                  <td>Hard — biggest machine money can buy</td>
+                  <td>Effectively unbounded</td>
+                </tr>
+                <tr>
+                  <td>Fault tolerance</td>
+                  <td>Single point of failure</td>
+                  <td>One node failing doesn't take the system down</td>
+                </tr>
+                <tr>
+                  <td>Effort to implement</td>
+                  <td>Trivial — resize the instance</td>
+                  <td>Real engineering investment upfront</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -6489,6 +7340,28 @@ public Order createOrder(OrderRequest req) {
             horizontal scaling of "other" data helps, because the problem is
             concentrated on one key.
           </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Key salting — spreading a hot key's writes across N physical
+                keys</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// A flash-sale SKU's inventory counter is a hot key — every buyer's
+// decrement hits the exact same row/key, serializing all of them.
+int shard = ThreadLocalRandom.current().nextInt(10);
+redis.decrement("inventory:" + skuId + ":shard:" + shard);
+
+// Reading the true total means fanning out and summing all shards —
+// deliberately trading read simplicity for write parallelism, which
+// is the right trade when writes (not reads) are the actual bottleneck.
+int total = IntStream.range(0, 10)
+    .map(s -&gt; redis.get("inventory:" + skuId + ":shard:" + s))
+    .sum();</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -7189,6 +8062,54 @@ resilience4j.circuitbreaker:
             </div>
           </div>
 
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Active-Passive vs. Active-Active Failover
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Active-Passive</th>
+                  <th>Active-Active</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standby capacity</td>
+                  <td>Idle until failover — wasted</td>
+                  <td>Fully utilized, serving live traffic</td>
+                </tr>
+                <tr>
+                  <td>Cutover time</td>
+                  <td>Non-zero — standby must "wake up"</td>
+                  <td>None — survivors simply absorb more load</td>
+                </tr>
+                <tr>
+                  <td>Consistency complexity</td>
+                  <td>Simple — only one writer ever</td>
+                  <td>Must handle multi-writer conflicts (§8)</td>
+                </tr>
+                <tr>
+                  <td>Typical use</td>
+                  <td>Postgres/MySQL primary-standby (Patroni)</td>
+                  <td>Multi-region CDN, leaderless data stores</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -7363,6 +8284,36 @@ resilience4j.circuitbreaker:
             without pinning the expected algorithm server-side is a classic JWT
             library vulnerability.
           </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >JWT verification — signature check before trusting any
+                claim</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// Using jjwt (io.jsonwebtoken) — never trust a claim before
+// verifying the signature; a forged/tampered token must fail here.
+try {
+    Jws&lt;Claims&gt; jws = Jwts.parserBuilder()
+        .setSigningKey(publicKey)          // the ISSUER's key, not the client's
+        .build()
+        .parseClaimsJws(token);
+
+    Claims claims = jws.getBody();
+    String userId = claims.getSubject();
+    List&lt;String&gt; roles = claims.get("roles", List.class);
+    // signature verified -&gt; safe to trust userId/roles from here on
+
+} catch (ExpiredJwtException e) {
+    throw new UnauthorizedException("Token expired");
+} catch (SignatureException e) {
+    // Someone tampered with the payload, or it wasn't issued by us
+    throw new UnauthorizedException("Invalid token signature");
+}</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -7923,6 +8874,29 @@ User findByEmail(@Param("email") String email);</code></pre>
             common real-world breach vectors — automated bots scan public
             commits for AWS keys and similar patterns within minutes of a push.
           </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span>bcrypt password hashing — slow and salted on purpose</span>
+              <span>java</span>
+            </div>
+            <pre><code>// Hashing at signup — BCryptPasswordEncoder generates a random salt
+// internally and embeds it in the output, so two identical passwords
+// produce two different stored hashes.
+BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12); // cost factor
+String hashed = encoder.encode(rawPassword);
+userRepository.save(new User(email, hashed));
+
+// Verifying at login — never decode/compare hashes directly;
+// the encoder re-derives and compares using the embedded salt.
+boolean matches = encoder.matches(rawPassword, user.getPasswordHash());
+if (!matches) throw new BadCredentialsException("Invalid credentials");
+
+// Raising the cost factor (12 -&gt; 14) as hardware gets faster only
+// affects NEW hashes — existing ones keep working at their original
+// cost, so this is a safe, gradual migration, not a breaking change.</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -8740,6 +9714,32 @@ User findByEmail(@Param("email") String email);</code></pre>
             assertions in tests, or ORM-level N+1 detection tools, are worth
             having.
           </div>
+
+          <div class="ms-code-block">
+            <div class="ms-code-header">
+              <span
+                >Fixing N+1 with JOIN FETCH — same intent, one query instead of
+                N+1</span
+              >
+              <span>java</span>
+            </div>
+            <pre><code>// BAD: lazy-loaded association, one query per order in the loop
+List&lt;Order&gt; orders = orderRepository.findAll(); // 1 query
+for (Order o : orders) {
+    o.getCustomer().getName(); // triggers 1 query PER order — N+1 total
+}
+
+// GOOD: eager-fetch the association in the same query via JOIN FETCH
+@Query("SELECT o FROM Order o JOIN FETCH o.customer")
+List&lt;Order&gt; findAllWithCustomer(); // exactly 1 query, regardless of N
+
+// Alternative for a page of parents: batch fetch via IN, still just 2
+// queries total instead of N+1 — useful when a JOIN would duplicate
+// rows (a one-to-many fetch).
+@BatchSize(size = 50) // Hibernate-specific annotation on the association
+private List&lt;LineItem&gt; lineItems;</code></pre>
+          </div>
+
           <div class="kw-examples">
             <div class="kw-example-card">
               <span class="kw-example-label"
@@ -9380,6 +10380,59 @@ User findByEmail(@Param("email") String email);</code></pre>
                 different test runs could interfere with each other on.
               </p>
             </div>
+          </div>
+
+          <div class="ms-table-wrap" style="margin-top: var(--space-4)">
+            <table class="ms-table">
+              <caption
+                style="
+                  caption-side: top;
+                  text-align: left;
+                  padding: var(--space-3) var(--space-4) 0;
+                  font-size: 11px;
+                  font-weight: 700;
+                  letter-spacing: var(--tracking-caps);
+                  text-transform: uppercase;
+                  color: var(--text-4);
+                "
+              >
+                Unit vs. Integration Tests
+              </caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Unit Test</th>
+                  <th>Integration Test</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dependencies</td>
+                  <td>Mocked/stubbed — fully isolated</td>
+                  <td>Real (e.g. Testcontainers-backed Postgres)</td>
+                </tr>
+                <tr>
+                  <td>Speed</td>
+                  <td>Milliseconds</td>
+                  <td>Seconds (container startup, real I/O)</td>
+                </tr>
+                <tr>
+                  <td>What it catches</td>
+                  <td>Logic bugs within one class/function</td>
+                  <td>Real interaction bugs (SQL errors, wiring mismatches)</td>
+                </tr>
+                <tr>
+                  <td>What it can't catch</td>
+                  <td>Anything about how components connect</td>
+                  <td>Nothing structural — but slower, so fewer of them</td>
+                </tr>
+                <tr>
+                  <td>Pyramid position</td>
+                  <td>Many — the bulk of the suite</td>
+                  <td>Some — fewer than unit, more than E2E</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="kw-examples">
@@ -12496,6 +13549,873 @@ User findByEmail(@Param("email") String email);</code></pre>
       </div>
 
       <hr class="ms-divider" />
+
+      <!-- ═══════════════════ §25 END-TO-END FLOW ═══════════════════ -->
+      <div class="ms-section" id="t-flow">
+        <h2>
+          <span class="ms-section-num">§25</span>End-to-End Flow: Anatomy of a
+          Checkout Request
+        </h2>
+        <p>
+          Every keyword on this page has been explained in isolation. This
+          section is the opposite move: one realistic request, walked step by
+          step, with almost every prior section showing up as a concrete
+          decision at a concrete moment — this is the version of the page worth
+          re-reading right before a system design interview, since "walk me
+          through what happens when a user does X" is close to the most common
+          framing that question actually takes.
+        </p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 660 460" xmlns="http://www.w3.org/2000/svg">
+            <!-- lifelines -->
+            <text
+              x="40"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              Client
+            </text>
+            <line
+              x1="55"
+              y1="34"
+              x2="55"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <text
+              x="150"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              LB / Gateway
+            </text>
+            <line
+              x1="175"
+              y1="34"
+              x2="175"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <text
+              x="280"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              Order Svc
+            </text>
+            <line
+              x1="305"
+              y1="34"
+              x2="305"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <text
+              x="380"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              Cache/DB
+            </text>
+            <line
+              x1="410"
+              y1="34"
+              x2="410"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <text
+              x="480"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              Payment Svc
+            </text>
+            <line
+              x1="510"
+              y1="34"
+              x2="510"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <text
+              x="595"
+              y="24"
+              class="diagram-svg-label"
+              style="font-weight: 700"
+            >
+              Kafka
+            </text>
+            <line
+              x1="610"
+              y1="34"
+              x2="610"
+              y2="440"
+              stroke="var(--border-2)"
+              stroke-width="1.5"
+            />
+
+            <defs>
+              <marker
+                id="arrowFlow"
+                markerWidth="8"
+                markerHeight="8"
+                refX="6"
+                refY="3"
+                orient="auto"
+              >
+                <path d="M0,0 L6,3 L0,6 Z" fill="var(--indigo)" />
+              </marker>
+            </defs>
+
+            <!-- 1: DNS+TLS+connect (client to LB) -->
+            <line
+              x1="55"
+              y1="55"
+              x2="175"
+              y2="55"
+              stroke="var(--indigo)"
+              stroke-width="1.6"
+              marker-end="url(#arrowFlow)"
+            />
+            <text x="65" y="49" class="diagram-svg-label small">
+              1. DNS → TCP → TLS → HTTPS request
+            </text>
+
+            <!-- 2: gateway to order svc -->
+            <line
+              x1="175"
+              y1="80"
+              x2="305"
+              y2="80"
+              stroke="var(--indigo)"
+              stroke-width="1.6"
+              marker-end="url(#arrowFlow)"
+            />
+            <text x="185" y="74" class="diagram-svg-label small">
+              2. rate limit OK, JWT verified, routed
+            </text>
+
+            <!-- 3: order svc to cache -->
+            <line
+              x1="305"
+              y1="105"
+              x2="410"
+              y2="105"
+              stroke="var(--indigo)"
+              stroke-width="1.6"
+              marker-end="url(#arrowFlow)"
+            />
+            <text x="315" y="99" class="diagram-svg-label small">
+              3. check idempotency key + inventory cache
+            </text>
+
+            <!-- 4: cache miss to db -->
+            <line x1="410" y1="130" x2="410" y2="130" stroke="transparent" />
+            <text
+              x="410"
+              y="128"
+              text-anchor="middle"
+              class="diagram-svg-label small"
+              style="fill: var(--amber-dk)"
+            >
+              4. cache miss → query DB, lock/reserve stock
+            </text>
+
+            <!-- 5: order svc opens txn -->
+            <rect
+              x="285"
+              y="150"
+              width="40"
+              height="60"
+              rx="6"
+              fill="var(--indigo-lt)"
+              stroke="var(--indigo)"
+              stroke-width="1.3"
+            />
+            <text
+              x="305"
+              y="145"
+              text-anchor="middle"
+              class="diagram-svg-label small"
+            >
+              5. txn
+            </text>
+            <line
+              x1="325"
+              y1="165"
+              x2="410"
+              y2="165"
+              stroke="var(--indigo)"
+              stroke-width="1.6"
+              marker-end="url(#arrowFlow)"
+            />
+            <text x="330" y="180" class="diagram-svg-label small">
+              insert Order + Outbox row (same commit)
+            </text>
+
+            <!-- 6: order svc to payment svc -->
+            <line
+              x1="305"
+              y1="230"
+              x2="510"
+              y2="230"
+              stroke="var(--indigo)"
+              stroke-width="1.6"
+              marker-end="url(#arrowFlow)"
+            />
+            <text x="330" y="224" class="diagram-svg-label small">
+              6. charge (idempotency key, circuit breaker, deadline)
+            </text>
+
+            <!-- 7: payment resp -->
+            <line
+              x1="510"
+              y1="255"
+              x2="305"
+              y2="255"
+              stroke="var(--teal)"
+              stroke-width="1.6"
+              stroke-dasharray="4 3"
+              marker-end="url(#arrowFlow)"
+            />
+            <text
+              x="330"
+              y="270"
+              class="diagram-svg-label small"
+              style="fill: var(--teal-dk)"
+            >
+              7. success → commit order
+            </text>
+
+            <!-- 8: order svc responds to client -->
+            <line
+              x1="305"
+              y1="295"
+              x2="55"
+              y2="295"
+              stroke="var(--teal)"
+              stroke-width="1.6"
+              stroke-dasharray="4 3"
+              marker-end="url(#arrowFlow)"
+            />
+            <text
+              x="70"
+              y="289"
+              class="diagram-svg-label small"
+              style="fill: var(--teal-dk)"
+            >
+              8. 201 Created (client sees this — request is "done")
+            </text>
+
+            <!-- 9: outbox publisher to kafka, async, dashed -->
+            <line
+              x1="410"
+              y1="330"
+              x2="610"
+              y2="330"
+              stroke="var(--violet)"
+              stroke-width="1.6"
+              stroke-dasharray="4 3"
+              marker-end="url(#arrowFlow)"
+            />
+            <text
+              x="420"
+              y="324"
+              class="diagram-svg-label small"
+              style="fill: var(--violet-dk)"
+            >
+              9. CDC/outbox publisher ships OrderCreated (async, after commit)
+            </text>
+
+            <!-- 10: kafka to consumers -->
+            <line
+              x1="610"
+              y1="360"
+              x2="410"
+              y2="360"
+              stroke="var(--violet)"
+              stroke-width="1.6"
+              stroke-dasharray="4 3"
+              marker-end="url(#arrowFlow)"
+            />
+            <text
+              x="415"
+              y="354"
+              class="diagram-svg-label small"
+              style="fill: var(--violet-dk)"
+            >
+              10. Inventory, Notification, Analytics consume independently
+            </text>
+
+            <rect
+              x="20"
+              y="390"
+              width="600"
+              height="46"
+              rx="8"
+              fill="var(--surface-2)"
+              stroke="var(--border)"
+            />
+            <text
+              x="320"
+              y="410"
+              text-anchor="middle"
+              class="diagram-svg-label small"
+            >
+              Steps 1–8: the synchronous request path — this is what the client
+              waits on
+            </text>
+            <text
+              x="320"
+              y="426"
+              text-anchor="middle"
+              class="diagram-svg-label small"
+            >
+              Steps 9–10: fully decoupled — happen after the response, invisible
+              to the client entirely
+            </text>
+          </svg>
+          <div class="diagram-caption">
+            The line between step 8 and step 9 is the entire point of the outbox
+            pattern (<a href="#t-txn">§9</a>): the client's request completes
+            the instant the local transaction commits — everything downstream of
+            that is asynchronous, retriable, and can fail independently without
+            ever touching the response the client already received.
+          </div>
+        </div>
+
+        <div class="ms-framework">
+          <div class="ms-framework-name">
+            The Synchronous Path (what the client waits on)
+          </div>
+          <ol class="ms-steps">
+            <li>
+              <strong>DNS, TCP, TLS.</strong> The client resolves the API's
+              hostname (<a href="#t-http">§1</a>), opens a TCP connection,
+              completes a TLS handshake — on a warm connection pool this is
+              skipped entirely, which is exactly why pooling (<a href="#t-http"
+                >§1</a
+              >) matters so much for latency.
+            </li>
+            <li>
+              <strong>Gateway: rate limit, then auth.</strong> A token bucket
+              check (<a href="#t-reliability">§11</a>) runs first, cheaply,
+              before any auth or business logic — rejecting abuse early costs
+              almost nothing. The JWT's signature is verified (<a
+                href="#t-security"
+                >§12</a
+              >) and its claims (user id, roles) are trusted only after that
+              check passes.
+            </li>
+            <li>
+              <strong>Routed to the Order Service.</strong> Service discovery
+              (<a href="#t-distapi">§18</a>) resolves the current, healthy set
+              of Order Service instances; the gateway forwards the request with
+              a deadline already counting down (<a href="#t-distapi">§18</a>'s
+              deadline propagation) so no downstream call can silently consume
+              the client's entire latency budget.
+            </li>
+            <li>
+              <strong>Idempotency key check.</strong> The client generated this
+              key once, before its first attempt — if this exact key was already
+              processed (a retried request after a dropped connection), the
+              stored result is returned immediately and nothing below this step
+              re-executes (<a href="#t-api">§2</a>, <a href="#t-txn">§9</a>).
+            </li>
+            <li>
+              <strong>Inventory check: cache first.</strong> A cache-aside read
+              (<a href="#t-cache">§5</a>) checks stock for each SKU. On a hit,
+              skip to step 6. On a miss <em>and</em> this SKU happens to be a
+              flash-sale item, single-flight protection (<a href="#t-cache"
+                >§5</a
+              >) ensures only one of many concurrent misses actually queries the
+              database.
+            </li>
+            <li>
+              <strong>Open a database transaction.</strong> Inside one local
+              transaction (<a href="#t-txn">§9</a>): reserve/decrement stock
+              (pessimistic lock if this SKU is contended, optimistic otherwise —
+              <a href="#t-txn">§9</a>), insert the Order row, and insert an
+              OutboxEvent row for <code>OrderCreated</code> — all three succeed
+              or all three roll back together.
+            </li>
+            <li>
+              <strong>Charge the payment — behind a circuit breaker.</strong>
+              A call to the Payment Service, itself wrapped in a circuit breaker
+              (<a href="#t-reliability">§11</a>) and carrying its own
+              idempotency key (<a href="#t-api">§2</a>) in case
+              <em>this</em> call needs to be retried independently.
+            </li>
+            <li>
+              <strong>Commit, respond, done.</strong> On payment success, the
+              order transaction commits and a <code>201 Created</code>
+              is returned. From the client's perspective, the request is now
+              completely finished — everything after this point is invisible to
+              it.
+            </li>
+          </ol>
+        </div>
+
+        <div class="ms-framework" style="margin-top: var(--space-6)">
+          <div class="ms-framework-name">
+            The Asynchronous Tail (fully decoupled from the response above)
+          </div>
+          <ol class="ms-steps">
+            <li>
+              <strong>Outbox publisher ships the event.</strong> A CDC process
+              tailing the database's WAL (<a href="#t-dbint">§4</a>,
+              <a href="#t-txn">§9</a>) notices the new OutboxEvent row and
+              publishes <code>OrderCreated</code> to Kafka (<a
+                href="#t-messaging"
+                >§7</a
+              >) — this can happen a moment after the client's response, or be
+              delayed by a broker hiccup, without the order itself ever being at
+              risk of inconsistency.
+            </li>
+            <li>
+              <strong>Independent consumers react.</strong> The Inventory
+              Service durably reconciles stock, the Notification worker queues a
+              confirmation email (<a href="#t-bg">§15</a>, with its own retry +
+              DLQ policy), and Analytics updates a dashboard — each with its own
+              consumer offset (<a href="#t-messaging">§7</a>), each idempotent
+              (<a href="#t-txn">§9</a>) since Kafka guarantees at-least-once
+              delivery, not exactly-once.
+            </li>
+            <li>
+              <strong>Every hop is traced.</strong> A single trace ID, generated
+              at step 1, was propagated through every service boundary above (<a
+                href="#t-observability"
+                >§13</a
+              >) — if anything in this whole flow was slow or failed, that trace
+              is the first thing pulled up during debugging (<a href="#t-debug"
+                >§23</a
+              >).
+            </li>
+          </ol>
+        </div>
+
+        <h3>What Happens When Something Fails</h3>
+        <div class="ms-callout coral">
+          <span class="ms-callout-label">Payment fails at step 7</span>
+          The order transaction never commits — but stock was already reserved
+          in step 6. A compensating action (<a href="#t-txn">§9</a>'s saga
+          pattern) releases the reservation explicitly; there's no "rollback
+          across services," only an authored undo step.
+        </div>
+        <div class="ms-callout coral">
+          <span class="ms-callout-label">Payment Service is down entirely</span>
+          The circuit breaker (<a href="#t-reliability">§11</a>) is already open
+          from prior failures, so this request fails fast at step 7 without
+          wasting a thread waiting on a call almost certain to time out — the
+          client sees a clear, fast error instead of a 30-second hang.
+        </div>
+        <div class="ms-callout coral">
+          <span class="ms-callout-label"
+            >Client's connection drops right after step 8</span
+          >
+          The client never sees the <code>201</code>, retries with the
+          <em>same</em> idempotency key from step 4 — the retry short-circuits
+          at step 4 and returns the already-committed result, so the user is
+          never double-charged and never gets two orders (<a href="#t-api">§2</a
+          >, <a href="#t-prod">§22</a>).
+        </div>
+        <div class="ms-callout coral">
+          <span class="ms-callout-label"
+            >This SKU goes viral mid-flash-sale</span
+          >
+          Step 5's cache read becomes a hot key (<a href="#t-scale">§10</a>);
+          rate limiting at step 2 and autoscaling on the Order Service fleet (<a
+            href="#t-infra"
+            >§19</a
+          >) absorb the traffic spike (<a href="#t-prod">§22</a>) — and if load
+          climbs faster than autoscaling can react, queue depth on the gateway
+          becomes the leading indicator to watch (<a href="#t-scalebehav">§24</a
+          >).
+        </div>
+
+        <div class="ms-summary" style="margin-top: var(--space-6)">
+          <div class="ms-summary-title">The pattern underneath the pattern</div>
+          <p
+            style="
+              margin: 0;
+              font-size: 14px;
+              color: var(--text-2);
+              line-height: var(--leading-relaxed);
+            "
+          >
+            Notice that steps 4, 6, and 7 above are all the same idea wearing
+            different clothes:
+            <em>"this might be a retry — check before acting."</em> That's
+            idempotency, and it's the single most load-bearing concept in this
+            entire flow — remove it, and every timeout, every retry, every
+            at-least-once delivery guarantee anywhere in the system becomes a
+            correctness risk instead of a safe, boring non-event.
+          </p>
+        </div>
+      </div>
+
+      <hr class="ms-divider" />
+
+      <!-- ═══════════════════ §26 INTERVIEW QUESTION BANK ═══════════════════ -->
+      <div class="ms-section" id="t-interview">
+        <h2><span class="ms-section-num">§26</span>Interview Question Bank</h2>
+        <p>
+          The classic system-design prompts, mapped to exactly which parts of
+          this page they're actually testing. Run each one through
+          <a href="#t-sysdesign">§21</a>'s flow (requirements → estimation →
+          APIs → data → architecture → scaling → failures → trade-offs) yourself
+          before checking which sections you'd need — that's the actual
+          practice, this list is just the answer key for "did I cover the right
+          ground."
+        </p>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a URL Shortener</div>
+          <div class="ms-card-body">
+            The deceptively simple one — actually tests key generation strategy
+            (hash collision handling), read:write ratio reasoning (reads
+            dominate massively), and whether you reach for a cache layer without
+            being told to.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-db">Databases</a> · <a href="#t-cache">Caching</a> ·
+            <a href="#t-scale">Scalability</a> ·
+            <a href="#t-sysdesign">System Design Flow</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a Rate Limiter</div>
+          <div class="ms-card-body">
+            Tests whether you know the actual algorithms (token bucket vs.
+            sliding window) rather than just the concept, and whether you think
+            about making it work correctly across a distributed fleet, not just
+            one instance.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-reliability">Rate Limiting</a> ·
+            <a href="#t-distsys">Distributed Systems</a> ·
+            <a href="#t-cache">Caching</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design a Distributed Cache (like Redis)
+          </div>
+          <div class="ms-card-body">
+            Tests sharding/consistent hashing reasoning, eviction policy
+            trade-offs, and replication for durability — essentially asks you to
+            justify design decisions a tool you've used for years actually made.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-cache">Caching</a> ·
+            <a href="#t-distsys">Distributed Systems</a> ·
+            <a href="#t-dbint">Database Internals</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design a Chat Application (like WhatsApp)
+          </div>
+          <div class="ms-card-body">
+            Tests real-time delivery (WebSockets vs. polling), message ordering
+            per conversation, offline delivery/read receipts, and fan-out
+            strategy for group chats — a genuinely different fan-out problem
+            than a typical CRUD API.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-messaging">Messaging</a> ·
+            <a href="#t-http">HTTP &amp; Networking</a> ·
+            <a href="#t-distsys">Distributed Systems</a> ·
+            <a href="#t-data">Data &amp; Storage</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a Notification System</div>
+          <div class="ms-card-body">
+            Tests background processing design (queues, retries, DLQs),
+            idempotency (never double-send), and priority handling (a password
+            reset shouldn't queue behind a marketing blast).
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-bg">Background Processing</a> ·
+            <a href="#t-messaging">Messaging</a> ·
+            <a href="#t-txn">Transactions &amp; Failures</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a Payment / Checkout System</div>
+          <div class="ms-card-body">
+            Tests idempotency under real financial stakes, the outbox pattern
+            for reliably publishing events, saga-based compensation when a step
+            fails partway, and exactly the reasoning <a href="#t-flow">§25</a>'s
+            end-to-end flow walks through directly.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-flow">End-to-End Flow</a> ·
+            <a href="#t-txn">Transactions &amp; Failures</a> ·
+            <a href="#t-api">API Design</a> ·
+            <a href="#t-reliability">Reliability</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design a News Feed (like Twitter/Instagram)
+          </div>
+          <div class="ms-card-body">
+            Tests the fan-out-on-write vs. fan-out-on-read trade-off explicitly
+            — push to every follower's feed at post time (fast reads,
+            expensive/slow for celebrities) vs. compute the feed at read time
+            (cheap writes, slow reads for heavy followers) — a direct hot-key
+            problem in disguise.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-scale">Scalability</a> ·
+            <a href="#t-cache">Caching</a> ·
+            <a href="#t-data">Data &amp; Storage</a> ·
+            <a href="#t-scalebehav">Scale Behavior</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design a Ticket Booking System (concert/flight seats)
+          </div>
+          <div class="ms-card-body">
+            Tests concurrency control directly — this is the canonical
+            pessimistic-locking-vs-optimistic-locking case, plus traffic-spike
+            handling for an on-sale-moment launch.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-txn">Transactions &amp; Failures</a> ·
+            <a href="#t-concurrency">Concurrency</a> ·
+            <a href="#t-prod">Production Thinking</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a Distributed Job Scheduler</div>
+          <div class="ms-card-body">
+            Tests exactly-once-execution reasoning across a fleet (distributed
+            locking / leader election), retry and failure handling, and priority
+            queues for mixed-urgency jobs.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-bg">Background Processing</a> ·
+            <a href="#t-distsys">Distributed Systems</a> ·
+            <a href="#t-infra">Infra &amp; Cloud</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">Design a Web Crawler</div>
+          <div class="ms-card-body">
+            Tests queue-based work distribution at scale, deduplication
+            (seen-URL tracking, often a Bloom-filter-style structure),
+            politeness/rate-limiting per domain, and horizontal scaling of
+            largely stateless workers.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-messaging">Messaging</a> ·
+            <a href="#t-scale">Scalability</a> ·
+            <a href="#t-bg">Background Processing</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design a Metrics/Monitoring System (like Prometheus)
+          </div>
+          <div class="ms-card-body">
+            Tests time-series storage trade-offs, the pull-vs-push collection
+            model, and cardinality/retention trade-offs — a good check on
+            whether observability is understood as a system to design, not just
+            a tool to use.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-observability">Observability</a> ·
+            <a href="#t-data">Data &amp; Storage</a>
+          </div>
+        </div>
+
+        <div class="ms-card" style="margin-bottom: var(--space-3)">
+          <div class="ms-card-title">
+            Design an API Rate-Limited Multi-Tenant SaaS Backend
+          </div>
+          <div class="ms-card-body">
+            Tests nearly everything at once: tenant isolation (a hot-tenant
+            problem, same shape as a hot key), per-tenant rate limiting,
+            sharding strategy, and reasoning about noisy-neighbor failure modes.
+          </div>
+          <div
+            class="ms-card-meta"
+            style="margin-top: var(--space-2); flex-wrap: wrap"
+          >
+            <a href="#t-scale">Scalability</a> ·
+            <a href="#t-reliability">Reliability</a> ·
+            <a href="#t-db">Databases</a> ·
+            <a href="#t-scalebehav">Scale Behavior</a>
+          </div>
+        </div>
+
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label"
+            >How to actually practice with this list</span
+          >
+          Pick one, set a 25-minute timer, and run it through
+          <a href="#t-sysdesign">§21</a>'s flow out loud or on paper — resist
+          opening this page until you're done or genuinely stuck. Checking the
+          section list before attempting defeats the purpose the same way
+          reading a solution before attempting a coding problem does: it feels
+          productive and teaches almost nothing.
+        </div>
+      </div>
+
+      <hr class="ms-divider" />
+
+      <!-- ═══════════════════ §26 RETRIEVAL PRACTICE ═══════════════════ -->
+      <div class="ms-section" id="t-retrieval">
+        <h2><span class="ms-section-num">§27</span>Retrieval Practice</h2>
+        <p>
+          Everything above this point is built for re-reading. This isn't — it's
+          built for the opposite skill, and the one the whole hub's learning
+          philosophy rates highest:
+          <strong>active retrieval beats re-reading</strong>, because forcing
+          yourself to produce an answer before seeing it is what actually builds
+          durable, retrievable memory, not just a feeling of familiarity from
+          having recently read the words. A term shown here, click "Show Answer"
+          only after you've genuinely tried to answer it yourself, then rate
+          honestly — "Review Again" isn't a failure, it's the mechanism working
+          correctly. Progress is saved locally in your browser and persists
+          across visits.
+        </p>
+
+        <div
+          class="retrieval-widget"
+          id="retrieval-widget"
+          data-cards='[{"id": "kw-http-versions", "term": "HTTP/1.1 – 3", "section": "HTTP &amp; Networking", "back": "The root constraint is that a single TCP connection can only deliver bytes in the order they were sent. Every HTTP version is an attempt to get more logical work done per connection (or per handshake) without violating that ordering constraint, because opening connections is expensive and DNS/TCP/TLS round trips dominate latency on anything but a LAN."}, {"id": "kw-tcp", "term": "TCP", "section": "HTTP &amp; Networking", "back": "IP itself gives you no delivery guarantee — packets can be dropped, duplicated, or arrive out of order. TCP exists to synthesize a reliable, ordered, flow-controlled byte stream on top of that unreliable substrate, which is the abstraction almost every higher-level protocol assumes it can rely on."}, {"id": "kw-tls", "term": "TLS", "section": "HTTP &amp; Networking", "back": "Confidentiality, integrity, and authentication cannot be bootstrapped over a channel two parties have never used before without first agreeing on a shared secret — but exchanging that secret in plaintext would expose it to anyone listening. TLS&apos;s handshake solves exactly this bootstrapping problem using asymmetric cryptography once, to derive a fast symmetric key used for the rest of the session."}, {"id": "kw-dns", "term": "DNS", "section": "HTTP &amp; Networking", "back": "A single authoritative server for every domain on Earth would be both a bottleneck and a single point of failure, and every client on Earth querying it directly for every lookup would be an unsustainable load. DNS solves this with a delegated, cacheable hierarchy so no single node needs global knowledge or global traffic."}, {"id": "kw-proxies", "term": "Proxies", "section": "HTTP &amp; Networking", "back": "A proxy exists because the party that should be able to reason about routing, policy, or topology often isn&apos;t the same party that should reason about business logic — separating those concerns lets each evolve independently and lets one component (the proxy) apply cross-cutting behavior uniformly without every backend reimplementing it."}, {"id": "kw-lb", "term": "Load Balancers", "section": "HTTP &amp; Networking", "back": "Once you have more than one backend capable of serving a request, something has to decide which one — and that decision has to account for the fact that backends fail, become slow, or become overloaded, none of which a purely static assignment could react to."}, {"id": "kw-pooling", "term": "Pooling", "section": "HTTP &amp; Networking", "back": "TCP + TLS handshakes cost multiple round trips before a single useful byte is exchanged — paying that cost per request, when the same client talks to the same server repeatedly, is pure waste. Pooling amortizes that fixed cost across many logical requests."}, {"id": "kw-timeouts", "term": "Timeouts", "section": "HTTP &amp; Networking", "back": "A network call has no inherent upper bound on how long it might take to complete or fail — without an explicit deadline, &apos;waiting for a response&apos; and &apos;waiting forever&apos; are indistinguishable to the caller, which means one hung dependency can consume an unbounded amount of your own resources."}, {"id": "kw-rest", "term": "REST", "section": "API Design", "back": "If every client needs a different shape of data, and the server must anticipate every possible shape upfront, the API surface grows unmanageably. REST&apos;s answer is to organize around stable resources rather than client-specific views, betting that resource identity is more durable than any one client&apos;s momentary data needs."}, {"id": "kw-grpc", "term": "gRPC", "section": "API Design", "back": "JSON&apos;s text-based, self-describing format is flexible but costs CPU to parse/serialize and bytes on the wire for every request — a cost repeated microservices don&apos;t need to pay if both ends already agree on the exact schema ahead of time. gRPC trades that flexibility for speed by making the schema a compile-time contract instead of a runtime discovery."}, {"id": "kw-graphql", "term": "GraphQL", "section": "API Design", "back": "In REST, the server decides response shape and the number of resources fetched drives the number of round trips; GraphQL inverts control of shape to the client while keeping resolution logic on the server, which shifts the hard problem from &apos;how many endpoints do we need&apos; to &apos;how do we bound the cost of an arbitrary client-composed query.&apos;"}, {"id": "kw-versioning", "term": "Versioning", "section": "API Design", "back": "An API is a promise to every existing caller that already integrated against it — changing that promise breaks code you don&apos;t control and can&apos;t see. Versioning strategies are really different answers to &apos;who bears the cost of change&apos;: the provider (maintaining N parallel versions) or the consumer (being forced to migrate)."}, {"id": "kw-pagination", "term": "Pagination", "section": "API Design", "back": "Any query returning more rows than fit in one response has to define what &apos;the next page&apos; means precisely — and that definition has to remain stable even while the underlying dataset is being concurrently modified, or users will see duplicates, gaps, or errors."}, {"id": "kw-validation", "term": "Validation", "section": "API Design", "back": "Any boundary that accepts input from a party you don&apos;t fully trust (a browser, a mobile app, another team&apos;s service) must assume that input can be malformed, malicious, or simply wrong — because you cannot enforce anything about code you don&apos;t control on the other side of that boundary."}, {"id": "kw-errors", "term": "Errors", "section": "API Design", "back": "An error response is itself an API — client code has to branch on it programmatically, which means the error&apos;s shape needs the same contract stability as the success response, not an afterthought thrown together with whatever the underlying exception&apos;s message happened to say."}, {"id": "kw-idempotency", "term": "Idempotency", "section": "API Design", "back": "A client that sends a request and never receives a response cannot distinguish &apos;the server never got it&apos; from &apos;the server processed it but the response was lost&apos; — and since retrying is the only reasonable recovery from that ambiguity, the operation being retried must be safe to execute more than once with identical effect."}, {"id": "kw-sqlnosql", "term": "SQL / NoSQL", "section": "Databases", "back": "A relational join is fundamentally a runtime computation over two data sets, which becomes expensive to distribute correctly once those sets live on different machines — so the moment you need horizontal write scale, you either give up arbitrary joins (most NoSQL designs) or invest heavily in distributed query execution (NewSQL systems like CockroachDB/Spanner)."}, {"id": "kw-modeling", "term": "Modeling", "section": "Databases", "back": "Every piece of duplicated data is a place where two copies can silently disagree after a partial update — normalization eliminates that risk by construction (each fact lives in exactly one place), at the direct cost of needing a join to reassemble related facts at read time."}, {"id": "kw-indexes", "term": "Indexes", "section": "Databases", "back": "Without an index, finding rows matching a condition requires reading every row in the table (a full scan) — an index trades additional storage and write overhead for a data structure sorted (or hashed) specifically to make that lookup sub-linear."}, {"id": "kw-query-plans", "term": "Query Plans", "section": "Databases", "back": "There are usually many syntactically valid ways to execute the same SQL query (different join orders, different index choices) with wildly different costs — the planner&apos;s job is to pick a good one using estimated cost, without actually running every candidate plan to find out which is fastest."}, {"id": "kw-transactions-db", "term": "Transactions", "section": "Databases", "back": "Multiple statements need to be treated as one unit specifically because the real world doesn&apos;t allow &apos;half a business operation&apos; to be valid — money debited from one account with no corresponding credit is not a smaller version of a correct transfer, it&apos;s a corrupted state, so the database needs an all-or-nothing execution primitive."}, {"id": "kw-isolation", "term": "Isolation", "section": "Databases", "back": "Truly running transactions one at a time would be correct but unusably slow — isolation levels are a menu of precisely which concurrency anomalies you&apos;re willing to tolerate in exchange for allowing more transactions to actually overlap in time."}, {"id": "kw-replication-db", "term": "Replication", "section": "Databases", "back": "A single machine is both a capacity ceiling and a single point of failure — replication exists to remove both constraints, but doing so means deciding exactly when a write is &apos;done&apos;: the instant the primary applies it locally, or only once some number of other machines have it too, which is the sync/async trade-off."}, {"id": "kw-partitioning-db", "term": "Partitioning", "section": "Databases", "back": "A single table&apos;s data and the write throughput a single machine can sustain are both bounded — partitioning exists because splitting a logical table into physically independent pieces lets each piece be stored, indexed, and written to (largely) independently, which is what removes the single-machine ceiling."}, {"id": "kw-btree", "term": "B-Trees", "section": "Database Internals", "back": "Disk (and even SSD) I/O is done in fixed-size blocks/pages, and each block read is orders of magnitude slower than an in-memory comparison — so the right data structure for on-disk indexing isn&apos;t the one with the fewest comparisons (a balanced binary tree), it&apos;s the one with the fewest block reads, which means maximizing how many keys fit in one page."}, {"id": "kw-lsm", "term": "LSM Trees", "section": "Database Internals", "back": "Random writes to an on-disk sorted structure (like updating a B-tree leaf in place) require reading the target page first, modifying it, and writing it back — for a write-heavy workload, that read-modify-write pattern dominates cost. LSM trees avoid it entirely by never modifying existing on-disk data in place, only ever appending."}, {"id": "kw-wal", "term": "WAL (Write-Ahead Log)", "section": "Database Internals", "back": "If a crash can happen at any instant, durability requires that the exact moment &apos;this transaction is committed&apos; is defined by a single, atomic, durable event — writing the full set of modified data pages durably before acknowledging commit would be far too slow, so instead only a compact log record of the intended change needs to be made durable first."}, {"id": "kw-mvcc", "term": "MVCC", "section": "Database Internals", "back": "Making readers wait for writers (or vice versa) via locking is correct but serializes work that doesn&apos;t actually need to be serialized — a reader that only needs a consistent-as-of-some-moment view doesn&apos;t need to block a concurrent writer at all, if the system can give it an old, still-valid version of the data instead."}, {"id": "kw-bufferpools", "term": "Buffer Pools", "section": "Database Internals", "back": "RAM is finite and orders of magnitude faster than disk, so any database that wants acceptable read latency has to keep the working set of frequently-accessed pages in memory — the buffer pool is that cache, and its eviction policy decides, when memory is full, exactly which page&apos;s absence will hurt least."}, {"id": "kw-deadlocks", "term": "Deadlocks", "section": "Database Internals", "back": "Any system that lets a transaction hold one resource while waiting for another creates the possibility of a cycle of waiting — deadlocks aren&apos;t a bug in the locking implementation, they&apos;re an inherent structural risk of any fine-grained locking scheme, which is why detection (not prevention alone) has to exist as a safety net."}, {"id": "kw-durability", "term": "Durability", "section": "Database Internals", "back": "A promise of durability is only as strong as the weakest link between &apos;the application believes this is saved&apos; and &apos;this data physically cannot be lost by a single failure&apos; — every layer in between (OS buffer cache, disk controller cache, the physical medium) is a place that promise can silently be broken if not explicitly forced through."}, {"id": "kw-cache-strategies", "term": "Cache Strategies", "section": "Caching", "back": "Every caching strategy is really a decision about which of two operations — the cache write and the source-of-truth write — happens first, synchronously with the other, or not at all, and that ordering decision alone determines your consistency and durability guarantees."}, {"id": "kw-ttls", "term": "TTLs", "section": "Caching", "back": "Explicit invalidation requires every code path that changes the underlying data to remember to also invalidate the cache — a coupling that&apos;s easy to violate as a system grows. A TTL is a passive, self-enforcing upper bound on staleness that doesn&apos;t depend on any writer remembering anything."}, {"id": "kw-eviction", "term": "Eviction", "section": "Caching", "back": "A cache with finite memory and an unbounded universe of possible keys must eventually discard something — the eviction policy is a bet about which discarded item is least likely to be requested again soon, made without perfect knowledge of future access patterns."}, {"id": "kw-invalidation", "term": "Invalidation", "section": "Caching", "back": "The cache and the source of truth are two independent copies of the same fact, updated by potentially different code paths at different times — invalidation is the discipline of ensuring those two copies never diverge for longer than your staleness tolerance allows, and every strategy is a different way of closing that gap."}, {"id": "kw-stampedes", "term": "Stampedes", "section": "Caching", "back": "A cache&apos;s protective effect over the database assumes cache misses are rare and spread out — the instant a hot key&apos;s miss becomes synchronized across many concurrent requesters (an expiry, a cold restart), that assumption inverts, and the cache briefly makes load on the database worse than having no cache at all, because every miss now queues behind the others hammering the same query."}, {"id": "kw-distcaching", "term": "Distributed Caching", "section": "Caching", "back": "A cache local to one process instance is invisible to every other instance — for a horizontally scaled fleet, that means the same key can be cached, evicted, or stale independently and inconsistently per instance, unless the cache itself lives outside any single instance&apos;s process memory."}, {"id": "kw-threads-processes", "term": "Threads &amp; Processes", "section": "Concurrency", "back": "The OS has to decide what&apos;s shared and what&apos;s isolated between two units of concurrent execution — a process gets its own virtual address space (isolation, at the cost of expensive context switches and no free shared memory), while a thread shares its process&apos;s address space (cheap communication, at the cost of one thread&apos;s bug being able to corrupt data another thread depends on)."}, {"id": "kw-async-io", "term": "Async I/O", "section": "Concurrency", "back": "A thread blocked on I/O is a thread doing nothing useful while still consuming a stack&apos;s worth of memory and being a schedulable entity the OS has to context-switch to and from — at high concurrency, the overhead of thousands of mostly-idle threads can exceed the overhead of the actual I/O work itself."}, {"id": "kw-races", "term": "Races", "section": "Concurrency", "back": "A CPU core reading and writing a shared memory location isn&apos;t a single atomic operation at the hardware level unless explicitly made so — a &apos;simple&apos; operation like incrementing a counter actually decomposes into separate read, modify, and write steps, and if another core&apos;s steps interleave with yours in between, one of the two updates is silently lost."}, {"id": "kw-locks", "term": "Locks", "section": "Concurrency", "back": "Mutual exclusion has to be enforced by something the CPU treats as indivisible — otherwise the lock-acquisition code itself would just have the same race condition it&apos;s trying to prevent, an infinite regress that has to bottom out in a hardware-guaranteed atomic primitive."}, {"id": "kw-atomics", "term": "Atomics", "section": "Concurrency", "back": "A lock guarantees mutual exclusion for an arbitrary, possibly-multi-step critical section, but that generality has overhead — for the narrow case of updating a single memory word, the CPU itself can guarantee atomicity directly, in hardware, without any OS involvement at all."}, {"id": "kw-deadlocks-concurrency", "term": "Deadlocks (application-level)", "section": "Concurrency", "back": "The same structural risk as database deadlocks (§4) exists whenever any two locks can be acquired by different threads in different orders — the risk is inherent to fine-grained locking itself, independent of whether the locks guard in-memory objects or database rows."}, {"id": "kw-threadpools", "term": "Thread Pools", "section": "Concurrency", "back": "More threads than CPU cores can&apos;t increase actual parallel computation for CPU-bound work — every thread beyond the core count is just adding scheduling and context-switch overhead while the cores time-slice between them, so the useful pool size for CPU-bound work is bounded by hardware, not by how much work is queued."}, {"id": "kw-queues-pubsub", "term": "Queues / Pub-Sub", "section": "Messaging", "back": "Whether a message should be consumed by exactly one interested party or by every interested party independently is a fundamentally different delivery semantic — you cannot bolt one onto the other after the fact, it has to be designed into how the broker tracks &apos;has this message been delivered&apos; in the first place."}, {"id": "kw-kafka", "term": "Kafka", "section": "Messaging", "back": "Treating a message queue&apos;s log as ephemeral (deleted once consumed) forces every consumer to be online and keeping pace in real time, or lose data permanently — treating the log as a durable, retained sequence instead means consumers can be added later, replay history, or fall behind and catch up, at the cost of the broker having to store and serve a much larger volume of data."}, {"id": "kw-partitions-msg", "term": "Partitions", "section": "Messaging", "back": "A single append-only log has a hard ceiling on throughput — one disk, one sequence of writes — so parallelism has to come from having many independent logs, and &apos;partition&apos; is simply the unit Kafka chose for that independent, parallel log, with the trade-off that ordering can only be promised within one such unit."}, {"id": "kw-offsets", "term": "Offsets", "section": "Messaging", "back": "A consumer needs a way to remember its progress that survives its own crash/restart, independent of the broker having any concept of &apos;this consumer is done with this message&apos; — offsets externalize that bookkeeping as a simple, durable integer per partition, letting recovery be as simple as &apos;resume reading from the last committed number.&apos;"}, {"id": "kw-retries-msg", "term": "Retries", "section": "Messaging", "back": "A message that fails to process once might fail because of a transient condition (a downstream timeout) or a permanent one (malformed data that will never parse) — treating every failure identically either retries permanent failures forever (blocking the consumer) or gives up on transient failures too early (losing recoverable work), so the retry strategy has to distinguish, at least by attempt count, between the two."}, {"id": "kw-ordering-msg", "term": "Ordering", "section": "Messaging", "back": "Guaranteeing a total order across concurrent, independent producers writing to independent, parallel storage units is fundamentally at odds with parallelism — a total order requires a single serialization point, so any system offering parallelism as a core feature (like Kafka&apos;s partitions) can only offer ordering scoped to whatever unit doesn&apos;t get parallelized."}, {"id": "kw-backpressure", "term": "Backpressure", "section": "Messaging", "back": "If a producer can send data faster than a consumer can process it, that unprocessed data has to go somewhere — an unbounded buffer defers the problem until memory runs out, so a real solution has to let the imbalance be communicated back to the producer so it can slow down."}, {"id": "kw-replication-ds", "term": "Replication", "section": "Distributed Systems", "back": "The moment more than one node can independently accept the same logical write, you need a rule for what happens when two nodes accept conflicting writes concurrently — single-leader replication sidesteps this by construction (only one node ever accepts writes), while multi-leader and leaderless designs have to solve conflict resolution explicitly as a first-class problem."}, {"id": "kw-sharding-ds", "term": "Sharding", "section": "Distributed Systems", "back": "Naive modulo-based key-to-node mapping (hash(key) mod N) ties every key&apos;s assignment to the total node count N — changing N (adding capacity, exactly the reason you&apos;d want to reshard) therefore changes almost every key&apos;s target node simultaneously, which is precisely the problem consistent hashing was invented to avoid."}, {"id": "kw-quorum", "term": "Quorum", "section": "Distributed Systems", "back": "Requiring every replica to acknowledge a write (or a read to check every replica) gives strong guarantees but means the whole operation fails if even one replica is unreachable — quorums relax this to &apos;a majority is enough&apos; specifically so the system tolerates some replicas being down while still mathematically guaranteeing overlap between any write set and any read set."}, {"id": "kw-consensus", "term": "Consensus", "section": "Distributed Systems", "back": "Getting a set of nodes that can independently fail or be delayed to agree on a single value is provably impossible to solve with a guaranteed bound on both correctness and termination time under fully asynchronous conditions (the FLP impossibility result) — real consensus algorithms sidestep this by accepting weaker practical guarantees, like using timeouts as a heuristic for &apos;probably failed&apos; rather than a proof."}, {"id": "kw-consistency-ds", "term": "Consistency", "section": "Distributed Systems", "back": "Making every replica agree instantly on every read requires coordination on every single operation, which directly costs latency and availability during any network hiccup — every consistency model weaker than &apos;strong&apos; is really a specific, named relaxation of that coordination requirement, traded for speed or uptime."}, {"id": "kw-coordination", "term": "Coordination", "section": "Distributed Systems", "back": "Building leader election, distributed locking, or configuration watching correctly from scratch on every project would mean every team re-solving the same consensus-hard problems (§8) with a high risk of subtle bugs — coordination services centralize that hard, general-purpose logic once, behind a simpler, purpose-built API."}, {"id": "kw-cap", "term": "CAP (implicit — the theorem tying this section together)", "section": "Distributed Systems", "back": "A network partition means some nodes literally cannot communicate with others for a period of time — during that window, any node receiving a write request has exactly two choices: refuse to answer (protecting consistency, since it can&apos;t confirm the other side agrees) or answer anyway using only local knowledge (protecting availability, at the risk of the two sides diverging) — there is no third option that achieves both, which is what makes CAP a theorem rather than an engineering opinion."}, {"id": "kw-acid", "term": "ACID", "section": "Distributed Systems", "back": "A single machine executing instructions one at a time can offer atomicity &apos;for free&apos; by simply not exposing intermediate state — the moment you have concurrency (many transactions at once) or the possibility of a crash mid-operation, atomicity has to be engineered deliberately, which is exactly why ACID exists as an explicit contract rather than a natural consequence of how computers work."}, {"id": "kw-locking-txn", "term": "Locking", "section": "Distributed Systems", "back": "Whether to prevent a conflict before it can happen (pessimistic) or detect it after the fact and retry (optimistic) is a bet about how often conflicts actually occur — pessimistic locking pays a fixed coordination cost on every access regardless of whether a conflict would have happened; optimistic locking pays nothing on the common case but pays a full wasted attempt on the rare case a conflict did occur."}, {"id": "kw-eventual-consistency", "term": "Eventual Consistency", "section": "Distributed Systems", "back": "Guaranteeing every replica reflects a write immediately requires synchronous coordination on every write — accepting a window where replicas can disagree is what lets writes and reads at each replica proceed independently and fast, with the underlying promise only being that the disagreement is temporary and self-resolving, not permanent."}, {"id": "kw-sagas", "term": "Sagas", "section": "Distributed Systems", "back": "A distributed transaction spanning multiple services can&apos;t use a single database&apos;s locking/rollback machinery, because there&apos;s no single engine holding locks across process and network boundaries — sagas replace &apos;rollback&apos; with explicitly-authored &apos;undo&apos; logic per step, since the system has no generic way to know how to reverse an arbitrary business operation."}, {"id": "kw-outbox", "term": "Outbox", "section": "Distributed Systems", "back": "A single local database transaction can atomically commit or roll back multiple writes to that same database — but it cannot extend that atomicity to a completely separate system like a message broker, because the broker has no way to participate in the database&apos;s commit/rollback decision. The outbox pattern solves this by turning &apos;publish an event&apos; into just another row write inside the same local transaction, deferring the actual cross-system publish to a separate, retriable step."}, {"id": "kw-partial-failures", "term": "Partial Failures", "section": "Distributed Systems", "back": "In a single process, a failure (an exception) either happens or it doesn&apos;t, and the caller finds out synchronously — across a network, a caller can genuinely never find out, because the network call itself can fail in a way indistinguishable from &apos;the server processed it but the response was lost,&apos; which is a category of failure that simply does not exist within a single machine&apos;s memory."}, {"id": "kw-idempotency-txn", "term": "Idempotency (as a failure-handling tool)", "section": "Distributed Systems", "back": "Every retry mechanism in a distributed system is implicitly betting that re-attempting a failed or ambiguous operation is safe — that bet is only actually true if the operation itself was designed to be idempotent, which means idempotency isn&apos;t a nice property some operations happen to have, it&apos;s a prerequisite that has to be deliberately engineered wherever retries are used."}, {"id": "kw-horizontal-scaling", "term": "Horizontal Scaling", "section": "Scalability", "back": "A single machine&apos;s maximum capacity is bounded by physical limits on CPU, memory, and I/O that eventually can&apos;t be increased further at any price — horizontal scaling sidesteps this ceiling entirely by adding more machines instead of a bigger one, but only works if the workload can actually be split across independent machines, which is an architectural property, not a deployment configuration."}, {"id": "kw-stateless", "term": "Stateless Services", "section": "Scalability", "back": "If a service instance holds request-specific state in its own local memory, only that specific instance can correctly serve follow-up requests referencing that state — which forces a load balancer to pin a client to that one instance (sticky sessions), directly defeating the point of having multiple interchangeable instances to spread load across and tolerate failures with."}, {"id": "kw-replicas", "term": "Replicas", "section": "Scalability", "back": "The unit you replicate has to match the unit whose capacity you&apos;re trying to increase — replicating stateless compute is trivial because there&apos;s nothing to keep in sync, while replicating data requires an explicit synchronization mechanism (§3/§8), which is why &apos;just add replicas&apos; is a much bigger architectural undertaking for a database than for a web server fleet."}, {"id": "kw-partitioning-scale", "term": "Partitioning (as a scaling lever)", "section": "Scalability", "back": "Replicating a dataset increases how many places can serve a read of the same data, but every replica still has to apply every write — so beyond some point, adding replicas stops helping write throughput at all, and the only way to actually increase aggregate write capacity is to split the writes themselves across independent shards, each handling only its own subset."}, {"id": "kw-loadbalancing-scale", "term": "Load Balancing (as a scaling lever)", "section": "Scalability", "back": "Adding capacity only actually increases effective throughput if the traffic distribution algorithm spreads load evenly across the new capacity — a load balancer with a poor distribution strategy can leave newly-added instances mostly idle while older ones stay saturated, meaning the fleet&apos;s real capacity is far below N times a single instance&apos;s capacity even though N instances exist."}, {"id": "kw-hotkeys", "term": "Hot Keys", "section": "Scalability", "back": "Every sharding/partitioning scheme assumes access is spread roughly evenly across keys — the moment real-world traffic concentrates heavily on one key (a viral post, a flash-sale SKU), that assumption breaks, and no amount of adding more shards elsewhere helps, because the problem is concentrated entirely on the one shard that unlucky key happens to live on."}, {"id": "kw-backoff", "term": "Backoff", "section": "Reliability", "back": "Retrying instantly after a failure applies pressure to a downstream at exactly the moment it&apos;s already struggling — exponential backoff is a deliberate feedback mechanism that reduces pressure over time specifically when failures are occurring, giving a recovering system breathing room proportional to how badly it&apos;s currently failing."}, {"id": "kw-circuitbreakers", "term": "Circuit Breakers", "section": "Reliability", "back": "Continuing to attempt calls to a dependency that&apos;s already failing wastes the caller&apos;s own resources (threads, connections) on calls very likely to fail anyway, and adds more load onto a dependency that needs less load, not more, to recover — a circuit breaker&apos;s whole purpose is to stop making that bet once the evidence strongly suggests it will lose."}, {"id": "kw-bulkheads", "term": "Bulkheads", "section": "Reliability", "back": "A shared pool of finite resources (threads, connections) has no inherent way to know that one caller&apos;s requests to a slow dependency shouldn&apos;t be allowed to consume resources another, completely unrelated caller needs — without explicit partitioning, a resource pool treats all consumers as equally deserving of whatever&apos;s left, which is exactly how one slow dependency can starve everything else."}, {"id": "kw-ratelimiting", "term": "Rate Limiting", "section": "Reliability", "back": "Without an enforced ceiling on request rate, a system&apos;s actual behavior under overload is undefined — it might degrade gracefully or fail catastrophically depending on luck and implementation details elsewhere; rate limiting makes the ceiling an explicit, deliberate design choice instead of an emergent, untested property."}, {"id": "kw-degradation", "term": "Graceful Degradation", "section": "Reliability", "back": "Treating every dependency as equally critical means a failure in the least important one has the exact same blast radius as a failure in the most important one — graceful degradation requires explicitly ranking dependencies by criticality upfront, because the code has to know, at the moment of failure, whether to fail the whole request or quietly omit a feature."}, {"id": "kw-failover", "term": "Failover", "section": "Reliability", "back": "Detecting that a primary has failed and safely promoting a replacement without risking two nodes simultaneously believing they&apos;re primary (a &apos;split brain,&apos; which can cause silent data divergence) is itself a consensus problem — you cannot solve it with a single node&apos;s local judgment alone, which is why real failover systems lean on the same coordination primitives (§8) used for leader election generally."}, {"id": "kw-dr", "term": "Disaster Recovery (DR)", "section": "Reliability", "back": "Reducing RPO and RTO toward zero requires progressively more expensive infrastructure (synchronous cross-region replication, hot standbys ready to take traffic instantly) — DR planning is fundamentally about matching that cost curve to how much data loss and downtime a specific system can actually tolerate, rather than assuming maximum protection is always worth its cost."}, {"id": "kw-jwt", "term": "JWT", "section": "Security", "back": "Verifying a claim about identity without a database lookup requires the claim to be self-certifying — cryptographically signed such that any party holding the corresponding public key (or shared secret) can independently confirm it hasn&apos;t been altered since it was issued, without needing to ask the issuer directly."}, {"id": "kw-oauth2", "term": "OAuth2", "section": "Security", "back": "Sharing your actual password with a third-party app gives that app unlimited, un-revocable-without-changing-your-password access to everything your account can do — OAuth2 replaces that with a scoped, revocable token that the third party never sees your credentials to obtain, fundamentally limiting both what it can access and for how long."}, {"id": "kw-oidc", "term": "OIDC", "section": "Security", "back": "OAuth2 alone only proves a client was granted delegated access to some scope of an account&apos;s data — it says nothing about the identity of the resource owner in a standardized, verifiable way. OIDC bolts on exactly that missing piece: a signed assertion of who the user is, in the same JWT format §12&apos;s JWT keyword describes, issued alongside the access token."}, {"id": "kw-rbac-abac", "term": "RBAC / ABAC", "section": "Security", "back": "Permission systems have to encode an arbitrary business policy into a structure a program can evaluate quickly on every request — RBAC bets that most real policies collapse into a small number of named roles, while ABAC accepts that some policies are genuinely conditional and expresses them as evaluable predicates instead."}, {"id": "kw-sqli", "term": "SQLi", "section": "Security", "back": "String concatenation of untrusted input directly into a query fails because the database engine has no way to distinguish &apos;this text is data&apos; from &apos;this text is part of the query&apos;s own syntax&apos; once they&apos;re merged into one string before parsing — the vulnerability is structural to that concatenation approach itself, not something that can be fully closed by filtering specific characters."}, {"id": "kw-ssrf-csrf", "term": "SSRF / CSRF", "section": "Security", "back": "SSRF exploits the gap between &apos;the server is trusted to make outbound requests for legitimate reasons&apos; and &apos;the server should never be tricked into making requests to sensitive internal-only destinations on an attacker&apos;s behalf&apos; — the vulnerability exists whenever a server-side feature accepts a URL from untrusted input and fetches it without restricting the destination. CSRF exploits a different trust gap: the browser automatically attaches a user&apos;s cookies to any request to a domain, regardless of which page/origin actually initiated that request, so a malicious page can trigger authenticated actions the user never intended."}, {"id": "kw-xss", "term": "XSS", "section": "Security", "back": "A browser has no way to distinguish &apos;HTML that the site&apos;s own developer intended to render as markup&apos; from &apos;HTML that happened to be typed by another user and stored as data&apos; unless the application explicitly encodes untrusted data before it&apos;s placed into an HTML context — any point where that encoding is skipped is a point where user-controlled data can become browser-executed code."}, {"id": "kw-secrets-encryption", "term": "Secrets &amp; Encryption", "section": "Security", "back": "A hash function that&apos;s fast is fast for an attacker brute-forcing it too — for passwords specifically, the goal isn&apos;t &apos;irreversible&apos; alone (any cryptographic hash achieves that), it&apos;s &apos;deliberately, tunably expensive to brute-force,&apos; which is a different design goal that general-purpose hash functions like SHA-256 don&apos;t optimize for."}, {"id": "kw-logs", "term": "Logs", "section": "Observability", "back": "A log line is only queryable at scale if its fields are machine-parseable ahead of time — free-text logging defers that parsing to query time (fragile, ambiguous, slow at volume), while structured logging pays a small upfront cost (deciding the field schema when writing the log) to make every future query fast and unambiguous."}, {"id": "kw-metrics", "term": "Metrics", "section": "Observability", "back": "Storing every individual event (as logs do) doesn&apos;t scale to years of high-frequency data — metrics trade away per-event detail for pre-aggregated, fixed-size time-series storage, which is what makes long-retention, high-cardinality-over-time dashboards and alerting computationally feasible at all."}, {"id": "kw-tracing", "term": "Tracing", "section": "Observability", "back": "No single service&apos;s logs or metrics can reveal how much of an end-to-end request&apos;s latency was spent inside that service versus waiting on a downstream call it made — distributed tracing exists specifically to reconstruct that whole-request timeline by having every service along the path record its own timing under a shared identifier, so the pieces can later be assembled into one coherent picture."}, {"id": "kw-correlationids", "term": "Correlation IDs", "section": "Observability", "back": "Reconstructing everything that happened for one specific user request across a dozen services requires a shared key present in every log line, metric tag, and trace span emitted anywhere in that request&apos;s path — without deliberately generating and propagating that key at the entry point, there is no way to later correlate scattered records back to the same originating event."}, {"id": "kw-dashboards", "term": "Dashboards", "section": "Observability", "back": "A dashboard with too many panels forces the viewer to spend cognitive effort figuring out which numbers matter right now — under incident pressure, that cognitive tax directly costs time-to-detection, so a good dashboard&apos;s design goal is minimizing the number of things a stressed, time-constrained human has to parse to answer &apos;is something wrong.&apos;"}, {"id": "kw-alerts", "term": "Alerts", "section": "Observability", "back": "An alerting system that pages on every anomaly, regardless of whether a human can meaningfully act on it, trains the humans receiving those pages to eventually stop trusting or promptly acting on any individual page — alert design has to explicitly optimize for the signal-to-noise ratio a human on-call can actually sustain, not just for catching every possible deviation."}, {"id": "kw-slis-slos", "term": "SLIs / SLOs", "section": "Observability", "back": "Treating 100% reliability as the target makes every single failure a crisis and every reliability-vs-velocity trade-off implicit and unexamined — defining an explicit, less-than-100% SLO makes a controlled amount of failure an accepted, budgeted cost, which converts &apos;should we ship this risky change&apos; from a values argument into a quantifiable budget check."}, {"id": "kw-latency-throughput", "term": "Latency vs Throughput", "section": "Performance", "back": "Latency (time per unit of work) and throughput (units of work per unit time) are related through concurrency, not identical — a system can increase throughput either by doing each unit of work faster (reducing latency) or by doing more units of work simultaneously (increasing concurrency) without touching per-unit latency at all, which is exactly what batching exploits."}, {"id": "kw-p95p99", "term": "p95 / p99", "section": "Performance", "back": "An average is dominated by the bulk of typical requests and can look excellent even while a meaningful fraction of requests are badly served — percentiles instead directly answer &apos;what does my Nth-worst-served user experience,&apos; which is the metric users and business impact actually correlate with, not the mean."}, {"id": "kw-profiling", "term": "Profiling", "section": "Performance", "back": "Guessing where a program spends its time from reading the code is unreliable because actual runtime cost depends on data volume, cache behavior, and JIT/interpreter specifics that aren&apos;t visible from source alone — a profiler measures ground truth directly, replacing intuition (often wrong) with actual evidence about where cycles or allocations are really going."}, {"id": "kw-nplus1", "term": "N+1 Queries", "section": "Performance", "back": "An ORM&apos;s lazy-loading design optimizes for making individual object access look simple and uniform in code — but that abstraction hides the fact that accessing a related object triggers an actual network round trip to the database, and a loop that looks like simple in-memory iteration is silently issuing one round trip per iteration."}, {"id": "kw-pooling-perf", "term": "Pooling (as a performance lever)", "section": "Performance", "back": "Any resource whose creation cost (parsing, allocation, negotiation) significantly exceeds its per-use cost benefits from being created once and reused many times — pooling generalizes this insight beyond network connections to any expensive-to-construct, safe-to-reuse object, provided its state can be reset or is stateless between uses."}, {"id": "kw-loadtesting", "term": "Load Testing", "section": "Performance", "back": "A system&apos;s behavior under load is an emergent property of concurrency effects (contention, queueing, resource exhaustion) that simply don&apos;t manifest at low, sequential test volumes — the only reliable way to know actual capacity and failure characteristics is to generate load that approximates real concurrent traffic patterns and observe what genuinely happens, since reasoning about it analytically for a complex system is unreliable."}, {"id": "kw-workers", "term": "Workers", "section": "Background Processing", "back": "A request-handling process is provisioned to match request-handling load, which follows a very different pattern (spiky, latency-sensitive) than background job load (often bursty in a completely different rhythm, throughput-sensitive not latency-sensitive) — coupling the two into one fleet means you can&apos;t scale either independently to match its own actual demand curve."}, {"id": "kw-scheduling-bg", "term": "Scheduling", "section": "Background Processing", "back": "A scheduled task with no coordination mechanism, run identically on every node of a horizontally-scaled fleet, executes once per node rather than once total — for tasks that must run exactly once (a nightly billing run), that&apos;s a correctness bug, not just wasted work, so scheduling at scale inherently requires some form of leader election or locking."}, {"id": "kw-retries-bg", "term": "Retries (background context)", "section": "Background Processing", "back": "A synchronous request path has a hard, user-perceptible ceiling on acceptable retry duration (a user won&apos;t wait minutes for a page to load) — a background job has no such user attached to it in real time, which removes that constraint entirely and allows retry strategies (long backoff windows, many attempts over hours) that would be completely unacceptable on a request path."}, {"id": "kw-dlqs", "term": "DLQs", "section": "Background Processing", "back": "Discarding a message that&apos;s exhausted retries silently loses information about a real failure that may indicate a systemic bug — routing it to a dead-letter queue instead preserves both the payload and the failure context, converting an invisible data-loss event into a visible, inspectable, and (if the underlying bug is fixed) recoverable one."}, {"id": "kw-idempotentjobs", "term": "Idempotent Jobs", "section": "Background Processing", "back": "At-least-once delivery (the norm for most message brokers, chosen because exactly-once delivery across a network is either impossible or requires expensive coordination) means a job handler will, eventually, be invoked more than once for the same logical unit of work — the handler&apos;s own logic is the only place that duplication can be safely absorbed."}, {"id": "kw-priorities-bg", "term": "Priorities", "section": "Background Processing", "back": "A single FIFO queue treats every job as equally urgent by construction — the moment jobs genuinely have different urgency (a password reset versus a weekly digest email), a single queue&apos;s strict ordering becomes actively harmful, since a large backlog of low-priority work directly delays high-priority work behind it with no mechanism to jump the line."}, {"id": "kw-unit-integration", "term": "Unit / Integration", "section": "Testing", "back": "A unit test&apos;s speed comes directly from eliminating real dependencies (a mocked repository returns instantly, with no network or disk I/O) — but that same elimination is precisely what makes it structurally unable to catch bugs that only manifest in the real interaction between components, which is the gap integration tests exist to close."}, {"id": "kw-contract-testing", "term": "Contract Testing", "section": "Testing", "back": "Full end-to-end integration testing across every microservice combination scales combinatorially and requires a shared, always-available environment with every service&apos;s current version deployed simultaneously — contract testing instead verifies each service pair&apos;s interface in isolation, against a recorded contract, which scales linearly and needs no shared runtime environment at all."}, {"id": "kw-e2e", "term": "E2E", "section": "Testing", "back": "Confidence that the whole system works together can only genuinely come from exercising the whole system together — but that same breadth is what makes E2E tests slow and brittle (any one of many real dependencies being flaky fails the test), which is why the testing pyramid concentrates E2E coverage narrowly on the highest-value, most business-critical paths rather than attempting exhaustive coverage at this layer."}, {"id": "kw-load-testing-testing", "term": "Load Testing (in a testing-strategy context)", "section": "Testing", "back": "Functional correctness and performance-under-load are orthogonal properties — a feature can pass every functional test perfectly while its performance characteristics under realistic concurrent load are completely unknown and untested, which is exactly the gap that leaves teams discovering their true capacity ceiling for the first time during a real traffic event rather than a controlled one."}, {"id": "kw-stresstesting", "term": "Stress Testing", "section": "Testing", "back": "Knowing a system&apos;s behavior at expected load tells you nothing about what happens beyond that point — and &apos;beyond expected load&apos; is precisely the scenario a real incident (an unexpected spike, a retry storm, a viral event) actually produces, so understanding failure mode specifically requires deliberately pushing past normal operating limits in a controlled setting, before an uncontrolled one does it for you."}, {"id": "kw-chaostesting", "term": "Chaos Testing", "section": "Testing", "back": "A resilience mechanism (a circuit breaker, a failover process) that&apos;s never actually been triggered by a real failure is an unverified hypothesis, not a proven capability — code paths that only execute during rare failure conditions are exactly the paths most likely to have bugs, precisely because they&apos;re the least exercised in normal operation, which chaos engineering addresses by deliberately, safely exercising them."}, {"id": "kw-solid", "term": "SOLID", "section": "Architecture", "back": "Code that changes for multiple unrelated reasons has multiple unrelated groups of stakeholders forcing changes to the same file, which increases both merge conflicts and the blast radius of any one change — SOLID&apos;s principles are mechanisms for keeping the reasons-to-change and the units-of-code aligned one-to-one, so a change driven by one concern only ever touches code that concern actually owns."}, {"id": "kw-modularity", "term": "Modularity", "section": "Architecture", "back": "A system with no enforced boundaries lets any part of the codebase reach into and depend on the internal implementation details of any other part — that unconstrained coupling is what makes large codebases progressively harder to change over time, since a &apos;safe-looking&apos; internal refactor in one module can silently break another module that was never supposed to know about those internals in the first place."}, {"id": "kw-clean-boundaries", "term": "Clean Boundaries", "section": "Architecture", "back": "An interface only actually protects callers from internal change if the interface&apos;s contract is the complete description of what callers can rely on — the moment a caller depends on any behavior not documented in the interface itself (an implementation detail it happened to observe and rely on), the boundary has effectively leaked, and the internal implementation can no longer be changed freely without risk."}, {"id": "kw-dependencies-arch", "term": "Dependencies", "section": "Architecture", "back": "If stable, rarely-changing code depends on volatile, frequently-changing code, every change to the volatile code risks breaking the stable code that depends on it — inverting that direction (volatile code depends on stable abstractions instead) means the frequently-changing parts of a system can be modified freely without threatening the parts you most want to keep reliable."}, {"id": "kw-maintainability", "term": "Maintainability", "section": "Architecture", "back": "Maintainability isn&apos;t directly measurable the way latency or throughput is — it&apos;s an emergent property of many individually small decisions (naming, test coverage, documented rationale) compounding over the lifetime of a codebase, which is exactly why it&apos;s easy to erode gradually without any single change being clearly &apos;the one that made it worse.&apos;"}, {"id": "kw-timeouts-distapi", "term": "Timeouts (distributed API context)", "section": "Distributed APIs", "back": "A fixed per-call timeout applied uniformly at every depth of a call chain doesn&apos;t account for how much time budget has already been spent by the calls above it in the chain — deadline propagation instead treats the timeout as a shared, shrinking resource passed down the chain, so every layer knows exactly how much time is genuinely left, not just how much it would ideally like."}, {"id": "kw-retries-distapi", "term": "Retries (distributed API context)", "section": "Distributed APIs", "back": "Retry logic implemented independently and identically at every layer of a call chain doesn&apos;t know how many retries are already happening above or below it — each layer&apos;s retries multiply the effective load amplification of the layers beneath it, so what looks locally reasonable (retry 3 times) compounds globally into an order-of-magnitude larger amplification the deeper the chain goes."}, {"id": "kw-circuitbreakers-distapi", "term": "Circuit Breakers (distributed API context)", "section": "Distributed APIs", "back": "Implementing circuit-breaking logic independently inside every service&apos;s application code means every team&apos;s implementation can drift in subtle, inconsistent ways (different thresholds, different failure-classification logic) — pushing the same mechanism into infrastructure (a service mesh sidecar) applies one consistent, centrally-configured policy transparently to every outbound call, with zero application code changes needed per service."}, {"id": "kw-hedging", "term": "Hedging", "section": "Distributed APIs", "back": "Waiting for one specific backend replica&apos;s response means your request&apos;s latency is exactly that replica&apos;s latency for this specific request — if replica latency is itself variable (some fraction of requests to any given replica are randomly, unpredictably slow), racing a second replica converts your effective latency from &apos;this replica&apos;s latency&apos; into &apos;whichever of two replicas responds first,&apos; which is statistically almost always faster."}, {"id": "kw-fanout", "term": "Fan-out / Fan-in", "section": "Distributed APIs", "back": "A screen or response that needs data from multiple independent sources has to either fetch them sequentially (latency sums across every source) or concurrently (latency is bounded by the slowest single source) — fan-out is the deliberate choice of the latter, trading additional concurrent load on backends for a dramatically better latency profile whenever those sources are genuinely independent."}, {"id": "kw-discovery", "term": "Discovery", "section": "Distributed APIs", "back": "Hardcoding a downstream service&apos;s network address only works if that address never changes — in any dynamically-scaled, container-orchestrated environment, addresses change constantly (pods are created/destroyed, IPs are reassigned) which makes hardcoding structurally incompatible with elastic infrastructure, requiring some mechanism to keep an always-current mapping from logical service name to current, valid network locations."}, {"id": "kw-degradation-distapi", "term": "Degradation (distributed API context)", "section": "Distributed APIs", "back": "Whether a specific downstream call is essential or optional to the overall request&apos;s correctness is a decision that only the calling code, not the network layer, can make — a fallback has to be explicitly defined per call site precisely because the appropriate degraded behavior (return empty, return cached, return a fixed default) is different for every different piece of optional functionality."}, {"id": "kw-docker", "term": "Docker", "section": "Infra &amp; Cloud", "back": "A VM virtualizes an entire hardware machine (including its own kernel), which is why VMs are heavyweight and slow to boot — a container instead shares the host&apos;s single kernel and uses that kernel&apos;s own isolation primitives to make one process tree believe it has an isolated filesystem, network, and process namespace, which is what makes containers dramatically lighter weight than full virtualization."}, {"id": "kw-kubernetes", "term": "Kubernetes", "section": "Infra &amp; Cloud", "back": "Manually ensuring N replicas of a service are always running, rescheduling from failed nodes, and rolling out updates safely is a continuous, error-prone operational task if done by hand — Kubernetes automates all of it with a single, uniform mechanism: continuously compare declared desired state against observed actual state, and take corrective action to close any gap, forever, without a human in the loop for the routine cases."}, {"id": "kw-cicd", "term": "CI/CD", "section": "Infra &amp; Cloud", "back": "A change that&apos;s only validated by a human reading a diff is validated inconsistently, at whatever level of scrutiny that specific reviewer happened to apply that day — CI replaces that variability with a deterministic, automated gate that runs the identical validation (build, tests, lint) against every single change, every time, with no dependence on reviewer attention or fatigue."}, {"id": "kw-healthchecks", "term": "Health Checks", "section": "Infra &amp; Cloud", "back": "A container process being alive (the OS scheduler is still running its instructions) and a container being able to correctly serve a request are genuinely different conditions — conflating them into one probe means the orchestrator can&apos;t distinguish &apos;this container is broken and needs a fresh restart&apos; from &apos;this container is fine but temporarily can&apos;t serve traffic,&apos; which calls for entirely different corrective actions."}, {"id": "kw-compute-storage", "term": "Compute &amp; Storage", "section": "Infra &amp; Cloud", "back": "Every compute and storage option trades operational control for operational burden along the same axis — a raw VM gives full control over the OS and runtime at the cost of patching/managing it yourself; serverless removes that burden entirely at the cost of losing control over cold-start behavior and execution environment specifics, and the right choice depends entirely on how much that specific workload actually needs the control being traded away."}, {"id": "kw-iam", "term": "IAM", "section": "Infra &amp; Cloud", "back": "Every credential an identity holds beyond what it strictly needs is pure additional risk with zero corresponding benefit — least privilege isn&apos;t a paranoid extreme, it&apos;s the mathematically correct default, since any permission granted &apos;just in case&apos; only ever expands the blast radius of a future compromise without providing any offsetting value during normal operation."}, {"id": "kw-autoscaling-cost", "term": "Autoscaling &amp; Cost", "section": "Infra &amp; Cloud", "back": "Provisioning fixed capacity for peak load means paying for that peak capacity around the clock, even during the (usually much longer) periods of below-peak demand — autoscaling exists to make the cost curve track the actual demand curve instead of a flat worst-case line, converting a large chunk of fixed infrastructure spend into variable spend proportional to real usage."}, {"id": "kw-objectstorage", "term": "Object Storage", "section": "Data &amp; Storage", "back": "A traditional filesystem&apos;s directory hierarchy and in-place partial-file modification support come with coordination overhead (locking, metadata consistency across a hierarchy) that object storage deliberately eliminates by only supporting whole-object writes and reads — that simplification is precisely what allows object storage to scale to effectively unlimited size and request rate without the bottlenecks a hierarchical filesystem would hit at similar scale."}, {"id": "kw-filesystems", "term": "File Systems", "section": "Data &amp; Storage", "back": "Some applications are written against POSIX filesystem semantics (open/read/write/lock on file paths) as a fundamental assumption baked deep into their code — rewriting such an application to instead call an object storage HTTP API is a real engineering project, whereas mounting a networked filesystem that speaks the same POSIX semantics the app already expects requires no application code change at all."}, {"id": "kw-search-storage", "term": "Search", "section": "Data &amp; Storage", "back": "A B-tree index (§4) is built to answer &apos;find rows where this column equals/ranges over this value&apos; efficiently — it has no concept of relevance ranking, fuzzy matching, or scoring how well a document matches a multi-word query, because those require an entirely different underlying data structure purpose-built for text relevance, not exact-match lookup."}, {"id": "kw-timeseries", "term": "Time-Series", "section": "Data &amp; Storage", "back": "General-purpose storage engines optimize for arbitrary update/delete patterns across arbitrary keys — time-series data instead has a highly predictable shape (mostly append, mostly queried by recent time range, values are often correlated with their neighbors), and a storage engine that exploits that predictability specifically can achieve compression ratios and query speeds a general-purpose engine can&apos;t match for this specific access pattern."}, {"id": "kw-documentstores", "term": "Document Stores", "section": "Data &amp; Storage", "back": "A relational schema forces every row of a table to share an identical column structure — genuinely variable, nested data (different articles having entirely different content-block structures) either has to be forced into a rigid schema with many nullable columns or exploded across many join-heavy child tables, both of which fight the data&apos;s natural shape rather than embracing it the way a schemaless document model does directly."}, {"id": "kw-storageselection", "term": "Storage Selection", "section": "Data &amp; Storage", "back": "There is no storage system that&apos;s simultaneously optimal for arbitrary joins, blazing key lookups, full-text relevance ranking, and unbounded object size — every storage engine embeds a bet about which access pattern it optimizes for, at the deliberate expense of others, which is exactly why forcing one storage system to serve every access pattern in a non-trivial system inevitably means accepting poor performance on whichever patterns that system didn&apos;t optimize for."}, {"id": "kw-trafficspikes", "term": "What happens when traffic spikes?", "section": "Production Thinking", "back": "A system provisioned for average load has, by definition, insufficient capacity for above-average load — the question isn&apos;t whether spikes will exceed provisioned capacity eventually, it&apos;s whether the system&apos;s behavior at that exact moment is a controlled, bounded degradation or an uncontrolled, unbounded failure, and that behavior has to be deliberately engineered, not assumed."}, {"id": "kw-depsfail", "term": "What happens when dependencies fail?", "section": "Production Thinking", "back": "Every external call a service makes is, from that service&apos;s perspective, a promise made by code it doesn&apos;t control and can&apos;t guarantee the uptime of — treating any such call as guaranteed to succeed (no timeout, no fallback, no isolation) means that promise&apos;s failure becomes your own service&apos;s failure by default, with no explicit decision ever having been made about whether that&apos;s the right blast radius."}, {"id": "kw-duplicaterequests", "term": "What happens when requests duplicate?", "section": "Production Thinking", "back": "At-least-once delivery is a deliberate, explicit design choice made by essentially every reliable messaging and retry mechanism in existence, specifically because guaranteeing exactly-once delivery across an unreliable network is either provably impossible or requires expensive, invasive coordination — accepting duplicates as a normal, expected occurrence and designing every state-changing operation to tolerate them is dramatically simpler than trying to eliminate the possibility of duplication at the transport layer."}, {"id": "kw-deploymentsbreak", "term": "What happens when deployments break?", "section": "Production Thinking", "back": "No amount of pre-deployment testing eliminates the possibility of a bad deploy reaching production — testing reduces the probability, but the residual risk is never zero, which means the actual engineering question worth optimizing isn&apos;t &apos;how do we make bad deploys impossible&apos; but &apos;how do we bound the blast radius and detection/recovery time when one inevitably happens anyway.&apos;"}, {"id": "kw-contention", "term": "Contention", "section": "Scale Behavior", "back": "Coordinating access to a shared resource (a lock, a connection pool slot) necessarily involves some overhead beyond the useful work itself — as more concurrent actors compete for that same resource, the fraction of total time spent coordinating (rather than doing useful work) grows, and past a certain concurrency level, adding more concurrent actors can make aggregate throughput worse, not better, because the coordination overhead itself begins to dominate."}, {"id": "kw-hotpartitions", "term": "Hot Partitions", "section": "Scale Behavior", "back": "A sharding/partitioning scheme&apos;s throughput scaling claim (N shards give roughly N times the capacity) implicitly assumes load is distributed evenly across shards — the moment real-world access patterns concentrate on a subset of keys, that assumption silently breaks, and the system&apos;s real bottleneck becomes whichever single shard the hot keys happen to live on, invisible to any metric that only reports cluster-wide aggregates."}, {"id": "kw-queuebuildup", "term": "Queue Buildup", "section": "Scale Behavior", "back": "A queue with unbounded capacity can absorb any temporary mismatch between arrival rate and processing rate without ever visibly failing — but that absorption comes at the direct cost of growing latency for everything waiting in it (per Little&apos;s Law, §14), meaning an unbounded queue converts a capacity problem into a slowly, invisibly worsening latency problem instead of surfacing it immediately as an explicit failure."}, {"id": "kw-memorypressure", "term": "Memory Pressure", "section": "Scale Behavior", "back": "A garbage-collected runtime doesn&apos;t fail abruptly the moment memory runs low — it degrades progressively, because the collector itself works harder (more frequent collection cycles, longer pause times as it has to scan and compact a fuller heap) as available headroom shrinks, meaning the earliest symptoms of a developing memory problem look like generic &apos;the app got a bit slower&apos; rather than pointing directly at memory at all."}, {"id": "kw-cascadingfailures", "term": "Cascading Failures", "section": "Scale Behavior", "back": "In a system of interdependent components, one component&apos;s failure changes the load or capacity conditions for every component that depends on it — if those downstream effects aren&apos;t explicitly bounded (via the patterns in §11), a single, initially-contained failure can propagate outward through the dependency graph, each hop potentially amplifying rather than absorbing the disturbance, which is what turns a small, localized incident into a large, systemic one."}]'
+        >
+          <div class="retrieval-stats">
+            <div class="retrieval-stat">
+              <span class="retrieval-stat-num" id="rp-stat-total">145</span>
+              <span class="retrieval-stat-label">Total Terms</span>
+            </div>
+            <div class="retrieval-stat">
+              <span class="retrieval-stat-num teal" id="rp-stat-known">0</span>
+              <span class="retrieval-stat-label">Marked Known</span>
+            </div>
+            <div class="retrieval-stat">
+              <span class="retrieval-stat-num amber" id="rp-stat-review"
+                >0</span
+              >
+              <span class="retrieval-stat-label">Needs Review</span>
+            </div>
+            <div class="retrieval-stat">
+              <span class="retrieval-stat-num" id="rp-stat-new">145</span>
+              <span class="retrieval-stat-label">Not Yet Seen</span>
+            </div>
+          </div>
+
+          <div id="rp-card-area">
+            <div class="retrieval-card">
+              <span class="retrieval-section-tag" id="rp-section"></span>
+              <div class="retrieval-term" id="rp-term"></div>
+              <div class="retrieval-prompt" id="rp-prompt">
+                Explain this out loud or on paper before revealing the answer.
+              </div>
+              <div class="retrieval-back" id="rp-back"></div>
+            </div>
+          </div>
+
+          <div class="retrieval-controls" id="rp-controls-reveal">
+            <button class="ms-btn primary" id="rp-reveal-btn" type="button">
+              Show Answer
+            </button>
+            <button class="ms-btn ghost" id="rp-skip-btn" type="button">
+              Skip
+            </button>
+          </div>
+
+          <div
+            class="retrieval-controls"
+            id="rp-controls-rate"
+            style="display: none"
+          >
+            <button class="ms-btn secondary" id="rp-review-btn" type="button">
+              🔁 Review Again
+            </button>
+            <button class="ms-btn primary" id="rp-known-btn" type="button">
+              ✓ Got It
+            </button>
+          </div>
+
+          <div
+            class="retrieval-controls"
+            style="padding-top: 0; padding-bottom: var(--space-5)"
+          >
+            <button class="ms-btn ghost sm" id="rp-reset-btn" type="button">
+              Reset all progress
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="ms-divider" />
       <div class="ms-summary">
         <div class="ms-summary-title">Closing note</div>
         <p
@@ -12527,5 +14447,116 @@ User findByEmail(@Param("email") String email);</code></pre>
         </p>
       </div>
     </div>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = "pkh-encyclopedia-retrieval-v1";
+        var widget = document.getElementById("retrieval-widget");
+        if (!widget) return;
+
+        var cards = JSON.parse(widget.getAttribute("data-cards"));
+        var progress = {};
+        try {
+          progress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch (e) {
+          progress = {};
+        }
+
+        var currentCard = null;
+
+        function saveProgress() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+          } catch (e) {}
+        }
+
+        function updateStats() {
+          var known = 0,
+            review = 0,
+            seen = 0;
+          cards.forEach(function (c) {
+            var st = progress[c.id];
+            if (st === "known") known++;
+            if (st === "review") review++;
+            if (st) seen++;
+          });
+          document.getElementById("rp-stat-known").textContent = known;
+          document.getElementById("rp-stat-review").textContent = review;
+          document.getElementById("rp-stat-new").textContent =
+            cards.length - seen;
+        }
+
+        function pickNextCard() {
+          // Prioritize cards marked "review", then never-seen cards,
+          // then fall back to the full deck — keeps this simple (no
+          // real spaced-repetition intervals) but still favors what
+          // actually needs attention over what you already know.
+          var reviewPool = cards.filter(function (c) {
+            return progress[c.id] === "review";
+          });
+          var newPool = cards.filter(function (c) {
+            return !progress[c.id];
+          });
+          var pool =
+            reviewPool.length > 0
+              ? reviewPool
+              : newPool.length > 0
+                ? newPool
+                : cards;
+          var idx = Math.floor(Math.random() * pool.length);
+          return pool[idx];
+        }
+
+        function renderCard() {
+          currentCard = pickNextCard();
+          document.getElementById("rp-section").textContent =
+            currentCard.section;
+          document.getElementById("rp-term").textContent = currentCard.term;
+          document.getElementById("rp-back").textContent = currentCard.back;
+          document.getElementById("rp-back").classList.remove("visible");
+          document.getElementById("rp-controls-reveal").style.display = "";
+          document.getElementById("rp-controls-rate").style.display = "none";
+        }
+
+        function reveal() {
+          document.getElementById("rp-back").classList.add("visible");
+          document.getElementById("rp-controls-reveal").style.display = "none";
+          document.getElementById("rp-controls-rate").style.display = "";
+        }
+
+        function rate(status) {
+          if (!currentCard) return;
+          progress[currentCard.id] = status;
+          saveProgress();
+          updateStats();
+          renderCard();
+        }
+
+        // Event delegation — required, since init.js rebuilds the DOM
+        // after page scripts first run, so direct addEventListener
+        // bindings captured at parse time would silently stop working.
+        document.addEventListener("click", function (e) {
+          var el = e.target.closest("#retrieval-widget button");
+          if (!el) return;
+          if (el.id === "rp-reveal-btn") reveal();
+          else if (el.id === "rp-skip-btn") renderCard();
+          else if (el.id === "rp-known-btn") rate("known");
+          else if (el.id === "rp-review-btn") rate("review");
+          else if (el.id === "rp-reset-btn") {
+            if (
+              confirm("Reset all retrieval progress? This can't be undone.")
+            ) {
+              progress = {};
+              saveProgress();
+              updateStats();
+              renderCard();
+            }
+          }
+        });
+
+        updateStats();
+        renderCard();
+      })();
+    </script>
   </body>
 </html>
