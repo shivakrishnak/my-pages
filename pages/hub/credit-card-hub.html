@@ -107,6 +107,17 @@
           grid-template-columns: 1fr 1fr;
         }
       }
+
+      .cc-allcards {
+        margin: 0 0 var(--space-4);
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-2);
+      }
+      .cc-allcards-label {
+        font-weight: 700;
+        color: var(--text-1);
+      }
     </style>
   </head>
   <body
@@ -124,24 +135,32 @@
           FINANCE · CREDIT CARD PORTFOLIO
         </div>
         <h1>Credit Card Command Center</h1>
+        <p class="cc-allcards">
+          <span class="cc-allcards-label">All 14 cards:</span> Amex MRCC, Axis
+          Flipkart, Axis SuperMoney, HDFC Regalia Gold, HDFC Tata Neu Infinity,
+          HDFC Swiggy, HDFC PhonePe Ultimo, HSBC Platinum, HSBC Live+, ICICI
+          Amazon Pay, IDFC FIRST Wealth, Yes First Preferred, SBI SimplyCLICK,
+          IndusInd CRED.
+        </p>
         <p class="ms-hero-lead">
           Every credit card you hold, in one place — annual fees, fee-waiver
           thresholds, lounge access, and reward structure, verified against
-          current issuer terms as of July 2026. Built to answer one question
-          fast:
+          current issuer terms as of July 2026 (newest three cards checked Dec
+          2026). Built to answer two questions fast:
+          <strong>which card do I swipe for this purchase?</strong> and
           <strong
             >which cards are earning their keep, and which ones should
             go?</strong
           >
         </p>
         <div class="ms-hero-meta">
-          <span>11 cards tracked</span>
+          <span>14 cards tracked</span>
           <span class="ms-hero-meta-sep">·</span>
-          <span>4 carry an annual fee</span>
+          <span>5 carry an annual fee</span>
           <span class="ms-hero-meta-sep">·</span>
           <span>2 marked for closure in 2026</span>
           <span class="ms-hero-meta-sep">·</span>
-          <span>Last updated: Nov 2026</span>
+          <span>Last updated: Dec 2026</span>
         </div>
       </header>
 
@@ -155,50 +174,311 @@
           spend categories. Where a card has an accelerated rate for a category,
           it's called out; otherwise it falls back to the card's base rate.
           "Excl." means that category earns nothing on that card — don't use it
-          there even out of habit.
+          there even out of habit. Many 10% rates stop at a monthly cap — once a
+          card's cap is used up, drop to the next-best card in the list.
         </p>
 
         <p><strong>Quick-pick summary by category:</strong></p>
         <ul class="ms-checklist">
           <li>
-            <strong>Amazon:</strong> ICICI Amazon Pay (5% Prime / 3% non-Prime)
-            — no other card comes close.
-          </li>
-          <li><strong>Flipkart:</strong> Axis Flipkart Card (5%).</li>
-          <li>
-            <strong>Myntra:</strong> Axis Flipkart Card (7.5%) beats HDFC
-            Regalia Gold's 5X points.
+            <strong>Amazon:</strong> HSBC Live+ (10% on shopping, but only up to
+            ₹1,200 cashback/month shared across all its 10% categories) for the
+            first ~₹12,000 of the month, then ICICI Amazon Pay (5% Prime / 3%
+            non-Prime). Confirm Amazon codes as "shopping" on your first Live+
+            transaction.
           </li>
           <li>
-            <strong>Flights/Travel:</strong> Yes First Preferred (accelerated
-            travel tier) or SBI SimplyCLICK via Cleartrip/Yatra for the
-            milestone vouchers.
+            <strong>Flipkart:</strong> Axis Flipkart Card (5%, no monthly cap
+            worry) — HSBC Live+ (10% shopping, shared cap) is the small-purchase
+            alternative.
           </li>
           <li>
-            <strong>Insurance & utility bills:</strong> Route through ICICI
-            Amazon Pay's bill-pay feature (2%) or the Tata Neu app (up to 5%) if
-            you're already there — most other cards exclude these categories
-            entirely.
+            <strong>Myntra:</strong> HSBC Live+ (10%, shared cap) while the cap
+            lasts, otherwise Axis Flipkart (7.5%).
           </li>
           <li>
-            <strong>Food delivery (Swiggy/Zomato):</strong> HDFC Swiggy Card,
-            hands down (10%).
+            <strong>Flights/Travel:</strong> HDFC PhonePe Ultimo (10% when
+            booked inside the PhonePe app, 1,000 pts/month cap shared with
+            bills) or Yes First Preferred (accelerated travel tier). SBI
+            SimplyCLICK via Cleartrip/Yatra for the milestone vouchers, if it's
+            still open.
           </li>
           <li>
-            <strong>Quick-commerce grocery (Zepto/Blinkit/Instamart):</strong>
-            Instamart specifically → HDFC Swiggy (10%); Zepto/Blinkit → IndusInd
-            CRED or Axis SuperMoney (both ~5% via UPI/e-commerce coding).
+            <strong>Insurance:</strong> ICICI Amazon Pay (2% via Amazon Pay) or
+            HDFC PhonePe Ultimo (earns, capped at 2,000 points/month). The Tata
+            Neu app (up to 5%) also works while that card is open. Most other
+            cards exclude insurance entirely.
+          </li>
+          <li>
+            <strong>Utility bills:</strong> HSBC Live+ (10%, shared cap) or HDFC
+            PhonePe Ultimo (10% via PhonePe, 1,000 pts/month cap); then ICICI
+            Amazon Pay bill-pay (2%). The Tata Neu app (up to 5%) works while
+            that card is open. Avoid IDFC FIRST Wealth here (1% fee above
+            ₹20k/month).
+          </li>
+          <li>
+            <strong>Food delivery:</strong> Swiggy → HDFC Swiggy Card (10%).
+            Zomato → HSBC Live+ (10%, shared cap), then HDFC PhonePe Ultimo
+            (5%).
+          </li>
+          <li>
+            <strong>Quick-commerce grocery:</strong> Instamart → HDFC Swiggy
+            (10%). Zepto/Blinkit → HSBC Live+ (10% if the merchant codes as
+            grocery), else IndusInd CRED or Axis SuperMoney (~5% via
+            UPI/e-commerce coding).
+          </li>
+          <li>
+            <strong>International / forex:</strong> IDFC FIRST Wealth (0%
+            markup) first. Backups: Yes First Preferred (1.75% + GST), HSBC
+            Live+ (1.99%), HDFC Regalia Gold (2% + GST). Don't use RuPay cards
+            (SuperMoney, CRED, PhonePe Ultimo) abroad, and avoid anything at
+            3.5%. Always pay in local currency, never in INR.
           </li>
           <li>
             <strong>Fuel:</strong> No card in your wallet earns rewards on fuel
             — pick whichever gives the surcharge waiver (most do) and don't
-            expect points.
+            expect points. HSBC Live+ and PhonePe Ultimo have no waiver worth
+            using (Live+ gives only ₹250/quarter on ₹10k+ contactless).
+          </li>
+          <li>
+            <strong>Anything else / no category match:</strong> Yes First
+            Preferred (~2% general retail), then HSBC Live+ (1.5% unlimited,
+            check exclusions).
           </li>
         </ul>
 
         <details class="ms-accordion" open>
           <summary>
-            Full comparison table — all 9 categories (tap to collapse on mobile)
+            Find by merchant — Swiggy, Zepto, Blinkit, Amazon, Flipkart,
+            medicines and more
+          </summary>
+          <div class="ms-accordion-body">
+            <p>
+              Look up the shop or app you're about to pay, then use the best
+              card; if its monthly cap is used up, fall to the next column.
+              Rates come from each card's published terms — merchant coding can
+              differ from this list.
+            </p>
+            <div class="ms-table-wrap">
+              <table class="ms-table">
+                <thead>
+                  <tr>
+                    <th>Merchant / category</th>
+                    <th>Best card</th>
+                    <th>Next best</th>
+                    <th>Watch out</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Swiggy (food)</strong></td>
+                    <td class="hi">★ HDFC Swiggy — 10% (₹1,500/cycle cap)</td>
+                    <td>
+                      HSBC Live+ 10% (shared cap) · HDFC PhonePe 5% · Axis
+                      Flipkart 4%
+                    </td>
+                    <td>After the cap, move to Live+.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Instamart</strong></td>
+                    <td class="hi">
+                      ★ HDFC Swiggy — 10% (same cap as Swiggy food)
+                    </td>
+                    <td>
+                      HDFC PhonePe 5% (Swiggy) · HSBC Live+ if coded grocery
+                    </td>
+                    <td>
+                      Swiggy cap is shared across Food, Instamart, Dineout,
+                      Genie.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Zomato</strong></td>
+                    <td class="hi">
+                      ★ HSBC Live+ — 10% (₹1,200/mo shared cap)
+                    </td>
+                    <td>
+                      HDFC PhonePe 5% (cap 500 pts/mo) · IndusInd CRED 5% if
+                      coded e-commerce
+                    </td>
+                    <td>
+                      Dining-style coding may differ; check first transaction.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Zepto</strong></td>
+                    <td class="hi">★ HSBC Live+ — 10% if coded grocery</td>
+                    <td>
+                      IndusInd CRED ~5% · Axis SuperMoney 3% via UPI in the app
+                    </td>
+                    <td>
+                      Merchant coding varies month to month; trust your
+                      statement.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Blinkit</strong></td>
+                    <td class="hi">★ HSBC Live+ — 10% if coded grocery</td>
+                    <td>
+                      IndusInd CRED ~5% · Axis SuperMoney 3% via UPI in the app
+                    </td>
+                    <td>Same coding caveat as Zepto.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BigBasket</strong></td>
+                    <td class="hi">
+                      ★ HDFC Tata Neu Infinity — 5% (while open)
+                    </td>
+                    <td>HSBC Live+ 10% if coded grocery · IndusInd CRED ~5%</td>
+                    <td>Tata Neu card is on the 2026 closure list.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Amazon</strong></td>
+                    <td class="hi">★ HSBC Live+ — 10% (first ~₹12k/mo)</td>
+                    <td>
+                      ICICI Amazon Pay 5% Prime / 3% non-Prime · HDFC PhonePe 5%
+                      (cap) · HDFC Swiggy 5%
+                    </td>
+                    <td>Live+ cap is shared with all its 10% categories.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Flipkart</strong></td>
+                    <td class="hi">★ Axis Flipkart — 5%</td>
+                    <td>
+                      HSBC Live+ 10% (shared cap) · HDFC PhonePe 5% · HDFC
+                      Swiggy 5%
+                    </td>
+                    <td>Axis Flipkart has ~₹4,000/quarter cap.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Myntra</strong></td>
+                    <td class="hi">★ HSBC Live+ — 10% (shared cap)</td>
+                    <td>
+                      Axis Flipkart 7.5% · HDFC PhonePe 5% · HDFC Regalia Gold
+                      5X points
+                    </td>
+                    <td>Axis Flipkart Myntra cap ~₹4,000/quarter.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Medicines / pharmacy</strong></td>
+                    <td class="hi">
+                      ★ Tata 1mg → HDFC Tata Neu Infinity 5% (while open)
+                    </td>
+                    <td>
+                      Netmeds / Apollo 24×7 → SBI SimplyCLICK 10X (closing) ·
+                      otherwise IndusInd CRED ~5% if coded e-commerce
+                    </td>
+                    <td>
+                      No card in your wallet has a dedicated pharmacy rate.
+                      Offline chemists and health-category merchants are often
+                      excluded or base-rate; verify on a small purchase.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Movies</strong></td>
+                    <td class="hi">
+                      ★ HSBC Live+ / HSBC Platinum — buy-one-get-one
+                      (BookMyShow, District)
+                    </td>
+                    <td>
+                      IDFC Wealth BOGO on District (up to ₹250, spend-gated) ·
+                      Axis Flipkart 4% at PVR
+                    </td>
+                    <td>BOGO offers have monthly limits; check the app.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabs (Uber)</strong></td>
+                    <td class="hi">★ Axis Flipkart — 4% (preferred partner)</td>
+                    <td>HDFC PhonePe 5% (Uber, cap 500 pts/mo)</td>
+                    <td>
+                      Compare caps; PhonePe is 5% but capped at 500 pts/mo
+                      shared.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dining out</strong></td>
+                    <td class="hi">★ HSBC Live+ — 10% (shared cap)</td>
+                    <td>
+                      Yes First Preferred ~4% · IDFC Wealth ~1.25% · ICICI
+                      Amazon Culinary Treats 15% off · Axis Dining Delights up
+                      to 15% off
+                    </td>
+                    <td>
+                      Discount programmes (Culinary Treats, Dining Delights) are
+                      separate from points.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Electronics</strong></td>
+                    <td class="hi">
+                      ★ HDFC Tata Neu Infinity 5% at Croma (while open) · HDFC
+                      Regalia Gold 5X at Reliance Digital
+                    </td>
+                    <td>
+                      HSBC Live+ 10% if coded shopping · HDFC Swiggy 5% online
+                      electronics
+                    </td>
+                    <td>
+                      Big-ticket items: check caps before relying on 10% or 5%
+                      rates.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Flights</strong></td>
+                    <td class="hi">
+                      ★ HDFC PhonePe — 10% when booked in the PhonePe app (cap
+                      1,000 pts/mo)
+                    </td>
+                    <td>
+                      Axis Flipkart 5% on Cleartrip · Yes First Preferred travel
+                      tier · HDFC Tata Neu 5% Air India
+                    </td>
+                    <td>PhonePe cap is shared with bills and recharges.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hotels</strong></td>
+                    <td class="hi">
+                      ★ HDFC Tata Neu Infinity — 5% at IHCL/Taj (while open)
+                    </td>
+                    <td>
+                      Amex MR points → Taj vouchers/Marriott Bonvoy · HDFC
+                      Swiggy up to 12% off via Agoda (Mastercard)
+                    </td>
+                    <td>
+                      Hotel rates depend on booking channel; compare in SmartBuy
+                      for Regalia.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Utility bills / insurance</strong></td>
+                    <td class="hi">
+                      ★ HSBC Live+ 10% (utilities) · HDFC PhonePe 10% via
+                      PhonePe app
+                    </td>
+                    <td>
+                      ICICI Amazon Pay 2% via Amazon Pay · Tata Neu app up to 5%
+                    </td>
+                    <td>
+                      Insurance: PhonePe earns (cap 2,000 pts/mo); most others
+                      exclude.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Abroad (any merchant)</strong></td>
+                    <td class="hi">★ IDFC FIRST Wealth — 0% forex</td>
+                    <td>Yes First Preferred 1.75% + GST · HSBC Live+ 1.99%</td>
+                    <td>Pay in local currency, decline INR conversion.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="ms-accordion" open>
+          <summary>
+            Full comparison table — 9 spend categories + forex (tap to collapse
+            on mobile)
           </summary>
           <div class="ms-accordion-body">
             <div class="ms-table-wrap">
@@ -233,6 +513,7 @@
                       >
                     </th>
                     <th>Fuel</th>
+                    <th>International<br />(forex markup)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -247,6 +528,7 @@
                     <td class="lo">~1% base</td>
                     <td class="lo">~1% base</td>
                     <td class="bad">Excl. (0% HPCL fee &lt;₹5k)</td>
+                    <td class="lo">~3.5% (typical; verify)</td>
                   </tr>
                   <tr>
                     <td><strong>Axis Flipkart</strong></td>
@@ -259,6 +541,7 @@
                     <td class="med">4% (preferred partner)</td>
                     <td class="lo">1% (not a partner)</td>
                     <td class="bad">Excl. (surcharge waiver only)</td>
+                    <td class="lo">~3.5% (typical; verify)</td>
                   </tr>
                   <tr>
                     <td><strong>Axis SuperMoney</strong></td>
@@ -271,6 +554,9 @@
                     <td class="lo">1% (3% if via UPI on app)</td>
                     <td class="lo">1% (3% if via UPI on app)</td>
                     <td>1% surcharge waiver</td>
+                    <td class="lo">
+                      ~3.5% (verify) · RuPay: poor acceptance abroad
+                    </td>
                   </tr>
                   <tr>
                     <td><strong>HDFC Regalia Gold</strong></td>
@@ -283,6 +569,7 @@
                     <td class="lo">~1.25% base</td>
                     <td class="lo">~1.25% base</td>
                     <td>1% surcharge waiver</td>
+                    <td class="med">2% + GST</td>
                   </tr>
                   <tr>
                     <td><strong>HDFC Tata Neu Infinity</strong></td>
@@ -297,6 +584,7 @@
                       5% at BigBasket (Tata); 1.5% Zepto/Blinkit
                     </td>
                     <td class="bad">Excl.</td>
+                    <td class="med">2% + GST</td>
                   </tr>
                   <tr>
                     <td><strong>HDFC Swiggy</strong></td>
@@ -309,6 +597,24 @@
                     <td class="hi">★ 10% (Swiggy app)</td>
                     <td>10% via Instamart; 1% Zepto/Blinkit</td>
                     <td class="bad">No waiver, no reward</td>
+                    <td class="lo">~3.5% (typical; verify)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HDFC PhonePe Ultimo</strong></td>
+                    <td class="med">5% (cap 500 pts/mo shared)</td>
+                    <td class="med">5% (cap 500 pts/mo shared)</td>
+                    <td class="med">5% (cap 500 pts/mo shared)</td>
+                    <td class="hi">★ 10% in PhonePe app (cap 1,000 pts/mo)</td>
+                    <td>Earns; rate not stated (cap 2,000 pts/mo)</td>
+                    <td class="hi">★ 10% via PhonePe (cap 1,000 pts/mo)</td>
+                    <td class="med">
+                      5% Swiggy/Zomato (cap 500 pts/mo shared)
+                    </td>
+                    <td class="med">
+                      5% Instamart (Swiggy); others not listed
+                    </td>
+                    <td class="bad">Excl. (1% surcharge &gt;₹15k/txn)</td>
+                    <td class="lo">3.5% · RuPay: limited acceptance abroad</td>
                   </tr>
                   <tr>
                     <td><strong>HSBC Platinum</strong></td>
@@ -321,6 +627,22 @@
                     <td class="lo">~0.9% base</td>
                     <td class="lo">~0.9% base</td>
                     <td>₹250 cashback/qtr on ₹10k+ contactless</td>
+                    <td class="lo">3.5%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HSBC Live+</strong></td>
+                    <td class="hi">★ 10% (shopping; ₹1,200/mo shared cap)</td>
+                    <td class="hi">★ 10% (shopping; shared cap)</td>
+                    <td class="hi">★ 10% (shopping; shared cap)</td>
+                    <td class="lo">1.5% (unlimited tier)</td>
+                    <td>1.5% (verify exclusions)</td>
+                    <td class="hi">★ 10% (shared cap)</td>
+                    <td class="hi">★ 10% Swiggy/Zomato (shared cap)</td>
+                    <td class="hi">★ 10% if coded as grocery (shared cap)</td>
+                    <td class="bad">
+                      No waiver; ₹250/qtr on ₹10k+ contactless
+                    </td>
+                    <td class="med">1.99%</td>
                   </tr>
                   <tr>
                     <td><strong>ICICI Amazon Pay</strong></td>
@@ -333,6 +655,20 @@
                     <td class="lo">1% (not a partner)</td>
                     <td class="lo">1% (not a partner)</td>
                     <td>1% surcharge waiver</td>
+                    <td class="lo">~3.5% (typical; verify)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>IDFC FIRST Wealth</strong></td>
+                    <td class="lo">~0.4% (3X tier)</td>
+                    <td class="lo">~0.4% (3X tier)</td>
+                    <td class="lo">~0.4% (3X tier)</td>
+                    <td class="med">~1.25% (10X travel)</td>
+                    <td class="lo">~0.4% (verify)</td>
+                    <td class="bad">~0.13% + 1% fee over ₹20k/mo</td>
+                    <td class="med">~1.25% (10X dining)</td>
+                    <td class="lo">~0.4% (3X tier)</td>
+                    <td class="bad">Excl. (waiver not stated)</td>
+                    <td class="hi">★ 0% (since Sep 2026)</td>
                   </tr>
                   <tr>
                     <td><strong>Yes First Preferred</strong></td>
@@ -345,6 +681,7 @@
                     <td>~4% if coded as dining</td>
                     <td class="lo">~1% (select category)</td>
                     <td class="bad">Excl. (surcharge waiver only)</td>
+                    <td class="med">1.75% + GST</td>
                   </tr>
                   <tr>
                     <td><strong>SBI SimplyCLICK</strong></td>
@@ -357,6 +694,7 @@
                     <td class="hi">★ ~2.5% (10X partner)</td>
                     <td class="med">~1.25% (5X online)</td>
                     <td class="bad">Excl. (surcharge waiver only)</td>
+                    <td class="lo">~3.5% (typical; verify)</td>
                   </tr>
                   <tr>
                     <td><strong>IndusInd CRED RuPay</strong></td>
@@ -369,6 +707,9 @@
                     <td class="hi">★ 5% (e-commerce)</td>
                     <td class="hi">★ 5% (e-commerce)</td>
                     <td class="bad">Excl.</td>
+                    <td class="lo">
+                      ~3.5% (verify) · RuPay: poor acceptance abroad
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -384,6 +725,101 @@
               month. Treat the highlighted (darker) cells as your default pick,
               but if a card's app shows a different cashback/points result than
               expected, trust the statement over this table and update the row.
+              The three newest cards (HSBC Live+, HDFC PhonePe Ultimo, IDFC
+              FIRST Wealth) were added Dec 2026 from issuer pages and card
+              review sites: IDFC Wealth reward rates are shown as value-per-₹
+              (points are worth ₹0.25 each) and sources disagree on its top
+              rate, so check the IDFC app before relying on it for rewards. Its
+              real strength is the 0% forex.
+            </div>
+          </div>
+        </details>
+
+        <details class="ms-accordion">
+          <summary>
+            International spend — forex markup ranking (use before any foreign
+            purchase)
+          </summary>
+          <div class="ms-accordion-body">
+            <div class="ms-table-wrap">
+              <table class="ms-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Card</th>
+                    <th>Forex markup</th>
+                    <th>Verdict abroad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><strong>IDFC FIRST Wealth</strong></td>
+                    <td class="hi">★ 0%</td>
+                    <td>
+                      First choice. Visa Infinite = wide acceptance. Reportedly
+                      earns no points on international spend from 26 Oct 2026.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><strong>Yes First Preferred</strong></td>
+                    <td class="med">1.75% + GST</td>
+                    <td>Good backup; Priority Pass lounges abroad.</td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><strong>HSBC Live+</strong></td>
+                    <td class="med">1.99%</td>
+                    <td>Good backup; 1 international lounge visit/yr.</td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>
+                      <strong>HDFC Regalia Gold</strong>,
+                      <strong>HDFC Tata Neu Infinity</strong>
+                    </td>
+                    <td class="med">2% + GST</td>
+                    <td>
+                      Acceptable; earns points and has international lounge
+                      access.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td>
+                      <strong>HSBC Platinum</strong>,
+                      <strong>HDFC PhonePe Ultimo</strong>
+                    </td>
+                    <td class="lo">3.5%</td>
+                    <td>
+                      Avoid. PhonePe Ultimo is also RuPay (limited acceptance).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>—</td>
+                    <td>
+                      Amex MRCC, Axis Flipkart, HDFC Swiggy, ICICI Amazon Pay,
+                      SBI SimplyCLICK
+                    </td>
+                    <td class="lo">~3.5% (typical; verify)</td>
+                    <td>Avoid unless nothing else is accepted.</td>
+                  </tr>
+                  <tr>
+                    <td>—</td>
+                    <td>Axis SuperMoney, IndusInd CRED (RuPay)</td>
+                    <td class="lo">~3.5% (verify)</td>
+                    <td>Avoid. RuPay is poorly accepted outside India.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ms-callout amber" style="margin-top: var(--space-4)">
+              <span class="ms-callout-label">Two rules abroad</span>
+              If a terminal offers to charge you in INR (dynamic currency
+              conversion), decline — pay in local currency so only the card's
+              markup applies. Markups marked "verify" are typical figures, not
+              confirmed from the issuer; check the app before a big purchase.
             </div>
           </div>
         </details>
@@ -392,10 +828,10 @@
       <section class="ms-section" id="overview">
         <h2><span class="ms-section-num">02</span>The Bottom Line</h2>
         <p>
-          Of your 11 cards, <strong>7 are lifetime free</strong> (no action
-          needed) and <strong>4 carry an annual fee</strong>. If every
+          Of your 14 cards, <strong>9 are lifetime free</strong> (no action
+          needed) and <strong>5 carry an annual fee</strong>. If every
           fee-bearing card went unwaived this cycle, you'd be paying roughly
-          <strong>₹5,000 (+GST)</strong> across the portfolio just to keep them
+          <strong>₹6,000 (+GST)</strong> across the portfolio just to keep them
           open.
         </p>
 
@@ -414,30 +850,42 @@
 
         <div class="ms-callout amber">
           <span class="ms-callout-label"
-            >Four fee corrections (per your own statements)</span
+            >Five fee corrections (per your own statements)</span
           >
-          IndusInd CRED RuPay, Yes First Preferred, HDFC Swiggy, and Amex MRCC
-          are now marked as <strong>lifetime free</strong> — no annual fee has
-          appeared on IndusInd CRED, you haven't seen a fee on Yes First
-          Preferred in years, and Amex MRCC became lifetime free in Nov 2026.
-          This overrides what public card pages report (₹499, ₹999, ₹500, and
-          ₹4,500 respectively). Worth a quick sanity check on your next
-          statement or the issuer app, since public listings and actual billed
-          fees do occasionally diverge — but for now this page reflects your
-          lived experience over the published rate cards.
+          IndusInd CRED RuPay, Yes First Preferred, HDFC Swiggy, Amex MRCC, and
+          HDFC PhonePe Ultimo are now marked as <strong>lifetime free</strong> —
+          no annual fee has appeared on IndusInd CRED, you haven't seen a fee on
+          Yes First Preferred in years, Amex MRCC became lifetime free in Nov
+          2026, and HDFC PhonePe Ultimo is lifetime free on your account. This
+          overrides what public card pages report (₹499, ₹999, ₹500, ₹4,500 and
+          ₹999 respectively). Worth a quick sanity check on your next statement
+          or the issuer app, since public listings and actual billed fees do
+          occasionally diverge — but for now this page reflects your lived
+          experience over the published rate cards.
+        </div>
+
+        <div class="ms-callout indigo">
+          <span class="ms-callout-label">Added Dec 2026</span>
+          <strong>HSBC Live+</strong> (₹999 + GST, waived at ₹2L/yr — the only
+          new fee-bearing card), <strong>HDFC PhonePe Ultimo</strong> (lifetime
+          free for you; RuPay) and <strong>IDFC FIRST Wealth</strong> (lifetime
+          free; 0% forex). None is marked for closure — HSBC Live+ is simply
+          undecided until its first renewal. Benefit details come from issuer
+          pages and card review sites, so verify rates and caps in each issuer's
+          app.
         </div>
 
         <div class="ms-grid-4">
           <div class="ms-stat-card">
-            <div class="ms-stat-num indigo">11</div>
+            <div class="ms-stat-num indigo">14</div>
             <div class="ms-stat-label">Total cards</div>
           </div>
           <div class="ms-stat-card">
-            <div class="ms-stat-num coral">4</div>
+            <div class="ms-stat-num coral">5</div>
             <div class="ms-stat-label">Have annual fees</div>
           </div>
           <div class="ms-stat-card">
-            <div class="ms-stat-num teal">7</div>
+            <div class="ms-stat-num teal">9</div>
             <div class="ms-stat-label">Lifetime free</div>
           </div>
           <div class="ms-stat-card">
@@ -449,7 +897,7 @@
 
       <section class="ms-section" id="at-a-glance">
         <h2>
-          <span class="ms-section-num">03</span>At a Glance — All 11 Cards
+          <span class="ms-section-num">03</span>At a Glance — All 14 Cards
         </h2>
         <p>
           Sorted by bank. Fee status is flagged so the fee-bearing cards jump
@@ -460,6 +908,9 @@
           <span class="ms-tag" style="margin-right: 6px">🔵 Closing 2026</span>
           <span class="ms-tag" style="margin-right: 6px"
             >🟠 Keeping despite fee</span
+          >
+          <span class="ms-tag" style="margin-right: 6px"
+            >🆕 New, undecided</span
           >
           <span class="ms-tag">Flagged in the table below.</span>
         </div>
@@ -526,6 +977,16 @@
                 <td class="lo">None</td>
               </tr>
               <tr>
+                <td><strong>HDFC PhonePe Ultimo (RuPay)</strong></td>
+                <td class="lo">—</td>
+                <td><span class="cc-fee-badge free">Free*</span></td>
+                <td class="hi">
+                  ₹0 — lifetime free on your account (public rate: ₹999 + GST)
+                </td>
+                <td>—</td>
+                <td>8 domestic/yr (2/qtr, needs ₹75k prior qtr); no intl</td>
+              </tr>
+              <tr>
                 <td><strong>HSBC Platinum (Visa)</strong></td>
                 <td class="lo">06/2023</td>
                 <td><span class="cc-fee-badge free">Free</span></td>
@@ -534,12 +995,28 @@
                 <td class="lo">None</td>
               </tr>
               <tr>
+                <td><strong>HSBC Live+ 🆕</strong></td>
+                <td class="lo">—</td>
+                <td><span class="cc-fee-badge fee">Has Fee</span></td>
+                <td class="med">₹999 + GST (joining ₹999 too)</td>
+                <td>₹2L/yr</td>
+                <td>2 domestic + 1 intl/yr</td>
+              </tr>
+              <tr>
                 <td><strong>ICICI Amazon Pay</strong></td>
                 <td class="lo">06/2023</td>
                 <td><span class="cc-fee-badge free">Free</span></td>
                 <td class="hi">₹0 — lifetime free</td>
                 <td>—</td>
                 <td class="lo">None</td>
+              </tr>
+              <tr>
+                <td><strong>IDFC FIRST Wealth (Visa Infinite)</strong></td>
+                <td class="lo">—</td>
+                <td><span class="cc-fee-badge free">Free</span></td>
+                <td class="hi">₹0 — lifetime free</td>
+                <td>—</td>
+                <td>1 domestic + 1 intl/qtr (needs ₹20k prior-month spend)</td>
               </tr>
               <tr>
                 <td><strong>Yes First Preferred</strong></td>
@@ -592,17 +1069,19 @@
           Review
         </h2>
         <p>
-          Only 4 cards carry a real annual fee now that IndusInd CRED, Yes First
-          Preferred, HDFC Swiggy, and Amex MRCC have been reclassified as free.
-          Of these 4, you've already decided to close 2 this year and keep 2
-          despite their fees — the reasoning for each is below.
+          Only 5 cards carry a real annual fee now that IndusInd CRED, Yes First
+          Preferred, HDFC Swiggy, Amex MRCC, and HDFC PhonePe Ultimo have been
+          reclassified as free. Of these 5, you've already decided to close 2
+          this year and keep 2 despite their fees; the newest, HSBC Live+, is
+          undecided — the reasoning for each is below.
         </p>
 
         <div class="ms-alert indigo">
           <span>
             <strong>Closing in 2026:</strong> HDFC Tata Neu Infinity, SBI
             SimplyCLICK. <strong>Keeping despite the fee:</strong> Axis
-            Flipkart, HDFC Regalia Gold.
+            Flipkart, HDFC Regalia Gold. <strong>Undecided (new):</strong> HSBC
+            Live+.
           </span>
         </div>
 
@@ -774,6 +1253,46 @@
             visits — confirm that's still worth it to you at renewal time.
           </div>
         </div>
+
+        <div class="ms-card indigo" style="margin-top: var(--space-3)">
+          <div class="cc-card-head">
+            <div class="cc-card-title-wrap">
+              <span class="cc-card-name">5. HSBC Live+</span>
+              <span class="cc-card-meta">Added Dec 2026 · No decision yet</span>
+            </div>
+            <span class="ms-badge indigo">🆕 New — your call</span>
+          </div>
+          <div class="cc-quickfacts">
+            <div class="cc-quickfact">
+              <div class="cc-quickfact-label">Annual Fee</div>
+              <div class="cc-quickfact-val">₹999 + GST</div>
+            </div>
+            <div class="cc-quickfact">
+              <div class="cc-quickfact-label">Waiver</div>
+              <div class="cc-quickfact-val">₹2L/yr spend</div>
+            </div>
+            <div class="cc-quickfact">
+              <div class="cc-quickfact-label">Lounge</div>
+              <div class="cc-quickfact-val">2 domestic + 1 intl/yr</div>
+            </div>
+            <div class="cc-quickfact">
+              <div class="cc-quickfact-label">Core reward</div>
+              <div class="cc-quickfact-val">10% (₹1,200/mo cap)</div>
+            </div>
+          </div>
+          <div class="cc-reco">
+            <strong>Not marked for closure.</strong> The case to keep: 10% on
+            dining, food delivery, grocery, shopping and utilities, plus 1.99%
+            forex and 1.5% on everything else — it overlaps with and beats
+            several of your cards in more categories than any other fee card.
+            The case to close: the ₹1,200/month cap means ~₹12,000 of category
+            spend per month already earns the maximum, and ₹2L/yr is needed to
+            waive the fee. <br /><strong>Decide at first renewal:</strong> if
+            you're on track for ₹2L/yr the fee disappears and there's little
+            reason to close; if not, compare ₹999 against what the cashback
+            actually paid you.
+          </div>
+        </div>
       </section>
 
       <section class="ms-section" id="free-cards">
@@ -782,7 +1301,7 @@
           Needed
         </h2>
         <p>
-          These 7 cards carry zero ongoing cost. Keep them regardless of usage
+          These 9 cards carry zero ongoing cost. Keep them regardless of usage
           level — there's no downside to holding a free card.
         </p>
 
@@ -866,6 +1385,33 @@
               milestones (₹20,000 spend and 4 × ₹1,500 transactions). Best
               redeemed via the Gold Collection or Marriott Bonvoy. No lounge
               access.
+            </div>
+            <div class="ms-card-meta">
+              <span class="ms-badge sage">₹0 fee</span>
+            </div>
+          </div>
+
+          <div class="ms-card sage">
+            <div class="ms-card-title">HDFC PhonePe Ultimo (RuPay)</div>
+            <div class="ms-card-body">
+              Lifetime free on your account (public rate: ₹999 + GST, waived at
+              ₹2L/yr). 10% on PhonePe-app recharges, bills, utilities and travel
+              (1,000 pts/month cap); 5% on Amazon, Flipkart, Myntra, Swiggy,
+              Zomato, Uber (500 pts/month cap); 8 domestic lounge visits/yr.
+              RuPay, 3.5% forex — keep it for India only.
+            </div>
+            <div class="ms-card-meta">
+              <span class="ms-badge sage">₹0 fee so far</span>
+            </div>
+          </div>
+          <div class="ms-card sage">
+            <div class="ms-card-title">IDFC FIRST Wealth (Visa Infinite)</div>
+            <div class="ms-card-body">
+              Lifetime free (needs ₹36L/yr income to qualify). 0% forex markup —
+              your best card abroad — plus 1 domestic + 1 international lounge
+              visit per quarter once you spend ₹20k the previous month. Rewards
+              are modest (~1.25% on dining/travel, ~0.4% elsewhere), so treat it
+              as a travel and forex card, not an everyday earner.
             </div>
             <div class="ms-card-meta">
               <span class="ms-badge sage">₹0 fee</span>
@@ -1122,6 +1668,60 @@
         </details>
 
         <details class="ms-accordion">
+          <summary>
+            HDFC PhonePe Ultimo Credit Card (RuPay) — Added Dec 2026 · Lifetime
+            free (per your account)
+          </summary>
+          <div class="ms-accordion-body">
+            <ul>
+              <li>
+                <strong>Fees:</strong> Public rate ₹999 + GST annual, waived at
+                ₹2L annual spend. Lifetime free on your account — confirm on
+                your first statement. (The separate PhonePe HDFC
+                <em>Uno</em> variant is a different, lower-tier card with no
+                lounge access.)
+              </li>
+              <li>
+                <strong>Network:</strong> RuPay credit card linked to UPI.
+                Limited international acceptance.
+              </li>
+              <li>
+                <strong>Rewards:</strong> 1 reward point = ₹1. 10% on
+                PhonePe-app recharges, utilities/bills and travel (cap 1,000
+                points/month); 5% on Myntra, Swiggy, Zomato, Amazon, Flipkart
+                and Uber (cap 500 points/month); 1% on UPI Scan &amp; Pay (cap
+                500 points/month). Maximum roughly ₹24,000/year.
+              </li>
+              <li>
+                <strong>Exclusions:</strong> Fuel and EMI earn nothing, plus
+                HDFC-wide exclusions (rent, wallet loads, government payments,
+                gaming). Insurance earns but is capped at 2,000
+                CashPoints/month.
+              </li>
+              <li>
+                <strong>Lounge access:</strong> 8 domestic visits/year
+                (2/quarter), unlocked by ₹75,000 spend in the previous quarter.
+                No international lounge access.
+              </li>
+              <li>
+                <strong>Forex:</strong> 3.5% markup. Dynamic currency conversion
+                adds 1.75% from 15 May 2026. Not a card for foreign spend.
+              </li>
+              <li>
+                <strong>Fuel:</strong> 1% surcharge on fuel transactions above
+                ₹15,000; no rewards.
+              </li>
+              <li>
+                <strong>Welcome benefit:</strong> 5 × ₹200 PhonePe scratch cards
+                on the first five UPI payments made on the card. HDFC ties
+                comparable PhonePe card scratch cards to the joining fee being
+                charged, so this may not apply to a fee-waived card.
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ms-accordion">
           <summary>HSBC Platinum Credit Card (Visa) — Opened 06/2023</summary>
           <div class="ms-accordion-body">
             <ul>
@@ -1159,6 +1759,61 @@
         </details>
 
         <details class="ms-accordion">
+          <summary>
+            HSBC Live+ Credit Card — Added Dec 2026 · 🆕 Undecided (₹999 fee)
+          </summary>
+          <div class="ms-accordion-body">
+            <ul>
+              <li>
+                <strong>Fees:</strong> Joining ₹999 and annual ₹999 (+GST). The
+                annual fee is waived on ₹2,00,000+ spend in the year.
+              </li>
+              <li>
+                <strong>Rewards:</strong> 10% cashback on dining, food delivery,
+                grocery, shopping and utility spends, capped at ₹1,200/month
+                across all those categories together. 1.5% unlimited cashback on
+                most other spends (exclusions apply — check HSBC's key facts
+                statement).
+              </li>
+              <li>
+                <strong>Welcome offers:</strong> Valid 1 Jan 2026 – 31 Mar 2027:
+                ₹200 off at Starbucks; ₹1,000 cashback for using the HSBC India
+                app and spending ₹25,000 within 30 days; ₹250 Amazon eGift
+                voucher for applying online with video verification.
+              </li>
+              <li>
+                <strong>Lounge access:</strong> 2 domestic + 1 international
+                visit per year.
+              </li>
+              <li>
+                <strong>Forex:</strong> 1.99% markup — among the cheapest in
+                your wallet (only IDFC FIRST Wealth at 0% is clearly lower).
+              </li>
+              <li>
+                <strong>Fuel:</strong> No surcharge waiver. ₹250 cashback per
+                quarter on contactless fuel payments after ₹10,000 spend.
+              </li>
+              <li>
+                <strong>Lifestyle offers:</strong> Buy-one-get-one cinema
+                tickets via District by Zomato and BookMyShow, plus 10% off live
+                events; up to 50% off (max ₹300) on the first 3 District Play
+                bookings; 10% off Sephora online; the Live+ Reserve dining
+                programme from 1 Aug 2026.
+              </li>
+              <li>
+                <strong>Not stated by HSBC:</strong> Insurance cover and the
+                card network are not given on the product page.
+              </li>
+              <li>
+                <strong>Tip:</strong> The 10% cap is shared, so roughly ₹12,000
+                of category spend per month earns the maximum. Use Live+ for the
+                first ₹12k, then switch to the next-best card.
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ms-accordion">
           <summary>ICICI Bank Amazon Pay Credit Card — Opened 06/2023</summary>
           <div class="ms-accordion-body">
             <ul>
@@ -1184,6 +1839,71 @@
               </li>
               <li>
                 <strong>Lounge access:</strong> None. No travel or entertainment
+                benefits.
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ms-accordion">
+          <summary>
+            IDFC FIRST Wealth Credit Card (Visa Infinite) — Added Dec 2026 ·
+            Lifetime free
+          </summary>
+          <div class="ms-accordion-body">
+            <ul>
+              <li>
+                <strong>Fees:</strong> Lifetime free — no joining or annual fee.
+                Eligibility: ₹36 lakh annual income.
+              </li>
+              <li>
+                <strong>Rewards:</strong> Points are worth ₹0.25 each. 10X on
+                dining and travel (about 1.25% value), 3X on other spends (about
+                0.38%), about 0.13% on bills. Base earn is 1 point per ₹200
+                since 18 Jan 2026. Fuel, EMI and cash earn nothing. Sources
+                disagree on the top rate (one quotes 2.5% above ₹20k/month), so
+                verify in the IDFC app.
+              </li>
+              <li>
+                <strong>Forex:</strong> 0% markup — IDFC removed forex markup on
+                all its cards in Sep 2026. Reportedly no reward points on
+                international spend from 26 Oct 2026 (confirm).
+              </li>
+              <li>
+                <strong>Lounge access:</strong> 1 domestic + 1 international
+                visit per quarter (reduced from 4 in Apr 2026), each needing
+                ₹20,000 spend in the previous month. Abroad you get a DreamFolks
+                card, not Priority Pass.
+              </li>
+              <li>
+                <strong>Golf and spa:</strong> 2 golf rounds/month, now
+                spend-gated (₹20,000 prior month); spa access is listed without
+                detail.
+              </li>
+              <li>
+                <strong>Movies:</strong> Buy-one-get-one on District, up to ₹250
+                off the second ticket, twice a month; a spend condition was
+                added in Jun 2026.
+              </li>
+              <li>
+                <strong>Insurance:</strong> ₹1 crore air accident cover (one
+                source; confirm on IDFC's page).
+              </li>
+              <li>
+                <strong>Welcome benefit:</strong> ₹500 gift voucher on ₹5,000
+                spend within 30 days of card generation.
+              </li>
+              <li>
+                <strong>Costs and traps:</strong> 1% fee on utility spend above
+                ₹20,000/month; rent and property-management payments carry a
+                flat ₹249. Missing the minimum due cancels all points earned
+                that billing cycle. ₹99 + GST per points redemption; points
+                expire after 24 months. UPI use needs a separate RuPay add-on
+                (₹199 + GST). Late fee is 15% of the due amount (₹100–₹1,300);
+                interest up to 3.85%/month.
+              </li>
+              <li>
+                <strong>Not stated:</strong> Fuel surcharge waiver and milestone
                 benefits.
               </li>
             </ul>
@@ -1326,6 +2046,17 @@
         </p>
         <ul class="ms-checklist">
           <li>
+            Add the card name to the comma-separated
+            <strong>All cards</strong> list at the top, and add a row to the
+            <strong>Purchase Matrix</strong> (including its forex column) and
+            the <strong>forex ranking</strong> table.
+          </li>
+          <li>
+            Add the card to the <strong>Find by merchant</strong> table wherever
+            it beats or backs up the listed cards (Swiggy, Zepto, Blinkit,
+            Amazon, Flipkart, medicines, etc.).
+          </li>
+          <li>
             Add a row to the <strong>At a Glance</strong> table with opened
             date, fee status, fee amount, waiver spend, and lounge access.
           </li>
@@ -1354,9 +2085,10 @@
         <div class="ms-callout amber">
           <span class="ms-callout-label">Verify before acting</span>
           Card terms, fee waivers, and lounge policies shown here reflect
-          publicly available information as of July 2026 and can change without
-          much notice — this is especially true for Yes First Preferred, where
-          the exact waiver threshold couldn't be confirmed with certainty.
+          publicly available information as of July 2026 (Dec 2026 for HSBC
+          Live+, HDFC PhonePe Ultimo and IDFC FIRST Wealth) and can change
+          without much notice — this is especially true for Yes First Preferred,
+          where the exact waiver threshold couldn't be confirmed with certainty.
           Before closing any card, log in to the issuer's app or call customer
           care to confirm current terms and check for any pending dues, reward
           points you'd forfeit, or impact to your credit utilization and credit
